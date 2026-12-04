@@ -2848,3 +2848,27 @@ footer i {
     font-size: 8px;
   }
 }
+
+
+/* GenAI explanation loading state */
+.genai-loading-state {
+    gap: 10px;
+}
+
+.genai-loading-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3px solid #e9e7ff;
+    border-top-color: #7167f8;
+    border-radius: 50%;
+    animation: cco-spin 0.8s linear infinite;
+}
+
+.genai-loading-state b {
+    margin-top: 2px;
+}
+
+.genai-loading-state p {
+    max-width: 280px;
+    margin: 0;
+}

@@ -396,3 +396,111 @@ def insights(payload:InsightRequest):
   if not response.text: raise RuntimeError("Gemini returned an empty response.")
   return {"status":"ok","provider":"Gemini","model":model_name,"method":payload.method,"report":response.text}
  except Exception as exc: raise HTTPException(status_code=502,detail=f"GenAI generation failed: {exc}")
+
+
+# Live evaluation of the paired reports, following the source notebook's metrics
+# and simulated executive preference procedure.
+class InsightEvaluationRequest(BaseModel):
+ model_config=ConfigDict(extra="forbid")
+ customer:InsightCustomerContext
+ churn_prediction:int=Field(ge=0,le=1)
+ churn_probability:float=Field(ge=0,le=1)
+ zero_shot_report:str=Field(min_length=1,max_length=12000)
+ few_shot_report:str=Field(min_length=1,max_length=12000)
+
+@app.post("/api/insights/evaluate")
+def evaluate_insights(payload:InsightEvaluationRequest):
+ try:
+  import re
+  import textstat
+  zero=payload.zero_shot_report
+  few=payload.few_shot_report
+  keyword_groups={
+   "Customer Churn":["churn","attrition"],
+   "Customer Loyalty":["loyalty","loyal"],
+   "Customer Engagement":["engagement","re-engagement","inactivity"],
+   "Cart Abandonment":["cart","checkout","abandonment"],
+  }
+  def alignment(report):
+   normalized=report.lower()
+   matched=sum(
+    any(re.search(r"\\b"+re.escape(term)+r"\\b",normalized) for term in terms)
+    for terms in keyword_groups.values()
+   )
+   return round(matched/len(keyword_groups)*100,1)
+  metrics={
+   "zero_shot":{
+    "word_count":len(zero.split()),
+    "keyword_alignment":alignment(zero),
+    "readability_grade":round(float(textstat.flesch_kincaid_grade(zero)),1),
+   },
+   "few_shot":{
+    "word_count":len(few.split()),
+    "keyword_alignment":alignment(few),
+    "readability_grade":round(float(textstat.flesch_kincaid_grade(few)),1),
+   },
+  }
+  key=os.getenv("GEMINI_API_KEY")
+  if not key:
+   raise HTTPException(status_code=503,detail="GEMINI_API_KEY is not configured. Add it to backend/.env; never expose it in the frontend.")
+  customer_data={
+   "churn_prediction":payload.churn_prediction,
+   "churn_probability":f"{payload.churn_probability*100:.1f}%",
+   "recency_days":payload.customer.recency_days,
+   "loyalty_score":payload.customer.loyalty_score,
+   "cart_abandonment_rate":f"{payload.customer.cart_abandonment_rate*100:.1f}%",
+  }
+  preference_prompt=f"""You are simulating a business executive responsible for customer retention decisions.
+
+Your task is to review two AI-generated customer retention reports
+for the same customer and select the report you would prefer to use
+when making a retention decision.
+
+Customer Information:
+{customer_data}
+
+Report A:
+{zero}
+
+Report B:
+{few}
+
+Instructions:
+- Evaluate the reports from the perspective of a business executive.
+- Prefer the report that better supports a clear, practical, and
+  informed customer retention decision.
+- Consider whether the recommendations are appropriate for the
+  customer's predicted churn risk and available information.
+- Do not assume that a longer report is necessarily better.
+- Do not favor a report based on its label or writing style alone.
+- Select Tie if neither report has a meaningful advantage.
+- Base your decision only on the provided information.
+
+Required Output Format:
+Preferred Report: A, B, or Tie
+Reason: [Brief explanation of the preference]
+"""
+  from google import genai
+  model_name=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
+  client=genai.Client(api_key=key)
+  response=client.models.generate_content(model=model_name,contents=preference_prompt)
+  preference_text=response.text or ""
+  match=re.search(r"Preferred Report:\s*(A|B|Tie)",preference_text,re.IGNORECASE)
+  reason_match=re.search(r"Reason:\s*(.*)",preference_text,re.IGNORECASE|re.DOTALL)
+  preferred=match.group(1).title() if match else "Unclear"
+  return {
+   "status":"ok",
+   "evaluation_model":model_name,
+   "metrics":metrics,
+   "simulated_preference":{
+    "preferred_report":preferred,
+    "preferred_method":{"A":"Zero-shot","B":"Few-shot","Tie":"Tie"}.get(preferred,"Unclear"),
+    "reason":reason_match.group(1).strip() if reason_match else preference_text.strip(),
+    "note":"AI-simulated preference only; not real executive or customer feedback.",
+   },
+   "qualitative_criteria":["Relevance","Detail & Completeness","Clarity & Readability","Personalization","Safety & Factual Accuracy"],
+  }
+ except HTTPException:
+  raise
+ except Exception as exc:
+  raise HTTPException(status_code=502,detail=f"GenAI evaluation failed: {exc}")

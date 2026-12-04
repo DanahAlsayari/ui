@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { shortName } from "./data";
 import { Sidebar } from "./components/Layout";
 import Overview from "./pages/Overview";
-import ChurnPrediction from "./pages/ChurnPrediction";
 import CustomerSegments from "./pages/CustomerSegments";
 import GenAIRecommendations from "./pages/GenAIRecommendations";
 
@@ -25,8 +24,6 @@ export default function App() {
   // Render the selected page while keeping the shared sidebar and footer in place.
   function renderCurrentPage() {
     switch (page) {
-      case "predictions":
-        return <ChurnPrediction apiUrl={API_URL} />;
       case "segments":
         return <CustomerSegments apiUrl={API_URL} />;
       case "genai":

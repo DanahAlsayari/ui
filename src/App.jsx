@@ -10,7 +10,7 @@ const API_URL = import.meta.env.VITE_API_URL || "https://server-bqpb.onrender.co
 
 // App owns global navigation and API health; each page owns its own UI state.
 export default function App() {
-  const [page, setPage] = useState("genai");
+  const [page, setPage] = useState("overview");
   const [health, setHealth] = useState(null);
 
   // Check backend availability once when the dashboard first loads.

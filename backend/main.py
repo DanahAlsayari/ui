@@ -19,6 +19,25 @@ MODEL_PATH=ARTIFACTS/"churn_phase1_baseline_lr.joblib"
 TRAIN_URL=os.getenv("TRAIN_DATA_URL","https://raw.githubusercontent.com/jooryA/SWE485-Project-Group6/main/Dataset/Processed/train_selected.csv")
 MODEL_VERSION="phase1-baseline-logistic-regression"
 app=FastAPI(title="CCO Retail Intelligence and Customer Retention Advisory System API",version="1.0.0")
+
+# Gemini may temporarily return 503 UNAVAILABLE during demand spikes.
+# Retry transient capacity failures with short exponential backoff.
+def generate_gemini_content(client, model_name, prompt, attempts=3):
+ import time
+ last_error=None
+ for attempt in range(attempts):
+  try:
+   return client.models.generate_content(model=model_name,contents=prompt)
+  except Exception as exc:
+   last_error=exc
+   message=str(exc).lower()
+   status=getattr(exc,"code",None) or getattr(exc,"status_code",None)
+   transient=(status==503 or "503" in message or "unavailable" in message or "high demand" in message)
+   if not transient or attempt==attempts-1:
+    raise
+   time.sleep(1.5*(2**attempt))
+ raise last_error
+
 app.add_middleware(CORSMiddleware,allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS","https://ui-p2iak52wy-danah7.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
 
 # -----------------------------------------------------------------------------
@@ -392,7 +411,7 @@ def insights(payload:InsightRequest):
   prompt=(ZERO_SHOT if payload.method=="Zero-shot" else FEW_SHOT).format(**values)
   model_name=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
   client=genai.Client(api_key=key)
-  response=client.models.generate_content(model=model_name,contents=prompt)
+  response=generate_gemini_content(client,model_name,prompt)
   if not response.text: raise RuntimeError("Gemini returned an empty response.")
   return {"status":"ok","provider":"Gemini","model":model_name,"method":payload.method,"report":response.text}
  except Exception as exc: raise HTTPException(status_code=502,detail=f"GenAI generation failed: {exc}")
@@ -483,7 +502,7 @@ Reason: [Brief explanation of the preference]
   from google import genai
   model_name=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
   client=genai.Client(api_key=key)
-  response=client.models.generate_content(model=model_name,contents=preference_prompt)
+  response=generate_gemini_content(client,model_name,preference_prompt)
   preference_text=response.text or ""
   match=re.search(r"Preferred Report:\s*(A|B|Tie)",preference_text,re.IGNORECASE)
   reason_match=re.search(r"Reason:\s*(.*)",preference_text,re.IGNORECASE|re.DOTALL)

@@ -14,7 +14,7 @@ export const sections = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "predictions", label: "Churn prediction", icon: Activity },
   { id: "segments", label: "Customer segments", icon: Users },
-  { id: "genai", label: "GenAI recommendations", icon: Sparkles },
+  { id: "genai", label: "GenAI strategic explanations", icon: Sparkles },
 ];
 
 // Brand mark and project name displayed at the top of the sidebar.

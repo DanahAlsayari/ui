@@ -253,7 +253,7 @@ export default function GenAIRecommendations({ apiUrl }) {
 
         <button className="primary-button full-button" type="submit" disabled={loading}>
           <Sparkles size={15} />
-          {loading ? "Generating strategic explanation…" : "Generate strategic explanation"}
+          {loading ? "Generating churn prediction & explanation…" : "Generate churn prediction & explanation"}
         </button>
         {error && <div className="error-panel"><AlertTriangle size={16} /><span>{error}</span></div>}
       </form>
@@ -292,7 +292,9 @@ export default function GenAIRecommendations({ apiUrl }) {
         </div>
       </section>
 
-      <ReportCard method={selectedMethod} result={report} loading={loading} />
+      <div style={{ marginTop: "36px" }}>
+        <ReportCard method={selectedMethod} result={report} loading={loading} />
+      </div>
     </>
   );
 }

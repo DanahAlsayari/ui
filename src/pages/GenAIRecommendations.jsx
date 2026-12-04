@@ -221,9 +221,8 @@ export default function GenAIRecommendations({ apiUrl }) {
         </div>
 
         <div className="briefing method-brief genai-process-brief">
-          <span className="soft-tag">ORIGINAL PROJECT WORKFLOW</span>
+          
           <h3>Choose a prompting method</h3>
-          <p>Which prompt would you like to use to generate the customer retention explanation?</p>
           <div className="genai-method-steps genai-method-options">
             {METHODS.map((item) => (
               <label className={`genai-method-option ${method === item.key ? "selected" : ""}`} key={item.key}>

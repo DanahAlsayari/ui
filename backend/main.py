@@ -142,6 +142,31 @@ def get_cluster_model():
  return artifact
 
 # -----------------------------------------------------------------------------
+
+# GMM supporting segmentation: matches Phase 2 notebook (10 numeric features).
+GMM_MODEL_PATH=ARTIFACTS/"gmm_segments_phase2.joblib"
+GMM_FEATURES=CLUSTER_NUMERIC
+GMM_PERSONAS={0:"One-time Buyers",1:"Occasional Buyers",2:"Regular Buyers",3:"Heavy Users"}
+
+@lru_cache(maxsize=1)
+def get_gmm_model():
+ if GMM_MODEL_PATH.exists():
+  try:return joblib.load(GMM_MODEL_PATH)
+  except Exception:GMM_MODEL_PATH.unlink(missing_ok=True)
+ from sklearn.preprocessing import StandardScaler
+ from sklearn.mixture import GaussianMixture
+ frame=pd.read_csv(CLUSTER_DATA_URL)
+ X=frame[GMM_FEATURES].astype(float)
+ scaler=StandardScaler()
+ X_scaled=scaler.fit_transform(X)
+ fits=[GaussianMixture(n_components=4,covariance_type="full",n_init=1,max_iter=300,random_state=s).fit(X_scaled) for s in range(10)]
+ model=min(fits,key=lambda item:item.bic(X_scaled))
+ labels=model.predict(X_scaled)
+ order=list(pd.DataFrame({"label":labels,"frequency":frame["purchase_frequency"]}).groupby("label")["frequency"].mean().sort_values().index)
+ artifact={"preprocess":scaler,"gmm":model,"order":order,"features":GMM_FEATURES}
+ joblib.dump(artifact,GMM_MODEL_PATH)
+ return artifact
+
 # Prompt templates used by the GenAI recommendations endpoint
 # -----------------------------------------------------------------------------
 ZERO_SHOT="""You are a customer retention analyst preparing a concise report for business executives.
@@ -335,6 +360,25 @@ def predict_cluster(payload:ClusterCustomerInput):
    reasons=[f"Engagement score ({customer['engagement_score']:.1f}) and email open rate ({customer['email_open_rate']:.2f}) align with this group's stronger engagement profile.",f"Purchase frequency ({customer['purchase_frequency']}) is closer to the lighter-buying pattern than the High-Volume Buyers profile."]
   return {"status":"ok","algorithm":"K-Means","cluster":cluster_id,"cluster_name":name,"reason":reasons,"profile":profile,"note":"Assigned by the Phase 2 K-Means model (k=3) using the original 15 features, log1p transform on purchase_frequency/total_spent/website_visits, StandardScaler for numeric features, and OneHotEncoder for categorical features."}
  except Exception as exc: raise HTTPException(status_code=503,detail=f"K-Means model unavailable: {exc}")
+
+
+# GMM live assignment with posterior membership probabilities.
+@app.post("/api/predict/cluster/gmm")
+def predict_gmm_cluster(payload:ClusterCustomerInput):
+ try:
+  import numpy as np
+  artifact=get_gmm_model()
+  customer=payload.model_dump()
+  row=pd.DataFrame([[customer[name] for name in GMM_FEATURES]],columns=GMM_FEATURES)
+  transformed=artifact["preprocess"].transform(row)
+  raw_probabilities=artifact["gmm"].predict_proba(transformed)[0]
+  probabilities=raw_probabilities[artifact["order"]]
+  cluster_id=int(np.argmax(probabilities))
+  confidence=float(probabilities[cluster_id])
+  name=GMM_PERSONAS[cluster_id]
+  reasons=[f"Purchase frequency ({customer['purchase_frequency']}) is evaluated with all 10 numeric features to determine the purchase tier.",f"The model estimates {confidence*100:.1f}% membership in {name}. This is membership confidence, not churn probability."]
+  return {"status":"ok","algorithm":"Gaussian Mixture Model","cluster":cluster_id,"cluster_name":name,"reason":reasons,"confidence":round(confidence,6),"probabilities":[{"name":GMM_PERSONAS[i],"probability":round(float(probabilities[i]),6)} for i in range(4)],"note":"Phase 2 GMM (k=4), using the 10 numeric features and StandardScaler. Membership confidence is not churn prediction confidence."}
+ except Exception as exc: raise HTTPException(status_code=503,detail=f"GMM model unavailable: {exc}")
 
 # GenAI endpoint: sends the validated prediction context to Gemini server-side.
 @app.post("/api/insights")

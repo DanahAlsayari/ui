@@ -19,7 +19,7 @@ MODEL_PATH=ARTIFACTS/"churn_phase1_baseline_lr.joblib"
 TRAIN_URL=os.getenv("TRAIN_DATA_URL","https://raw.githubusercontent.com/jooryA/SWE485-Project-Group6/main/Dataset/Processed/train_selected.csv")
 MODEL_VERSION="phase1-baseline-logistic-regression"
 app=FastAPI(title="CCO Retail Intelligence and Customer Retention Advisory System API",version="1.0.0")
-app.add_middleware(CORSMiddleware,allow_origins=os.getenv("CORS_ORIGINS","http://localhost:5173,http://127.0.0.1:5173").split(","),allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+app.add_middleware(CORSMiddleware,allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS","https://ui-p2iak52wy-danah7.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
 
 # -----------------------------------------------------------------------------
 # Request schema: validate all 15 customer features before model inference

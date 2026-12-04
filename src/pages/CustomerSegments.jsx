@@ -348,12 +348,28 @@ export default function CustomerSegments({ apiUrl }) {
                 </div>
                 <span className="cluster-result-dot" style={{ background: clusterColors[result.cluster] }} />
               </div>
-              <div className="cluster-result-reasons">
-                <b>Why this customer belongs to this cluster</b>
-                {(Array.isArray(result.reason) ? result.reason : result.reason ? [result.reason] : []).map((reason, index) => <p key={index}><i />{formatReason(reason)}</p>)}
-              </div>
-              {algorithm === "gmm" && result.confidence != null && <div className="cluster-result-reasons"><b>Membership confidence</b><p>{(result.confidence * 100).toFixed(1)}% probability of belonging to this segment.</p>{result.probabilities?.map((item) => <p key={item.name}><i />{item.name}: {(item.probability * 100).toFixed(1)}%</p>)}</div>}
-              <small className="cluster-result-note">{result.note}</small>
+              {algorithm === "gmm" ? (
+                <>
+                  <div className="cluster-result-reasons">
+                    <b>Customer Segment</b>
+                    <p>{gmmSegments.find((segment) => segment.name === result.cluster_name)?.description || "This customer is grouped with customers who have a similar purchasing pattern."}</p>
+                  </div>
+                  {result.confidence != null && (
+                    <div className="cluster-result-reasons">
+                      <b>Membership Confidence</b>
+                      <p>{(result.confidence * 100).toFixed(1)}%</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="cluster-result-reasons">
+                    <b>Why this customer belongs to this cluster</b>
+                    {(Array.isArray(result.reason) ? result.reason : result.reason ? [result.reason] : []).map((reason, index) => <p key={index}><i />{formatReason(reason)}</p>)}
+                  </div>
+                  <small className="cluster-result-note">{result.note}</small>
+                </>
+              )}
             </div>
           )}
         </div>

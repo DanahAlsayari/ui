@@ -163,16 +163,22 @@ export default function CustomerSegments({ apiUrl }) {
         title="Customer segments"
       />
 
+      <div className="segment-algorithm-toolbar" style={{display:"flex",justifyContent:"flex-end",alignItems:"end",gap:12,marginBottom:18}}>
+        <label className="segment-filter-control" style={{minWidth:260}}>
+          <span>Clustering algorithm · Applies to the entire page</span>
+          <select value={algorithm} onChange={(event) => {
+            setAlgorithm(event.target.value);
+            setResult(null);
+            setPredictError("");
+            setError("");
+            setFilterThreshold(event.target.value === "gmm" ? 0.4 : 0.4);
+          }}>
+            <option value="kmeans">K-Means</option>
+            <option value="gmm">Gaussian Mixture Model (GMM)</option>
+          </select>
+        </label>
+      </div>
       <section className="cluster-section">
-        <div className="segment-algorithm-toolbar" style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}>
-          <label className="segment-filter-control" style={{minWidth:230}}>
-            <span>Clustering algorithm</span>
-            <select value={algorithm} onChange={(event) => { setAlgorithm(event.target.value); setResult(null); setPredictError(""); }}>
-              <option value="kmeans">K-Means</option>
-              <option value="gmm">Gaussian Mixture Model (GMM)</option>
-            </select>
-          </label>
-        </div>
         <div className="cluster-section-heading">
           <div><h2>Understand the Clusters</h2></div>
           {algorithm === "kmeans" ? <>
@@ -234,6 +240,7 @@ export default function CustomerSegments({ apiUrl }) {
           <div>
             <span className="section-kicker">02 · APPLY THE MODEL</span>
             <h2>Find a Customer's Cluster</h2>
+            <p>Identify a customer using the selected {algorithm === "gmm" ? "Gaussian Mixture Model (GMM)" : "K-Means"} algorithm.</p>
           </div>
         </div>
 
@@ -341,8 +348,8 @@ export default function CustomerSegments({ apiUrl }) {
         <div className="cluster-section-heading">
           <div>
             <span className="section-kicker">03 · EXPLORE THE SEGMENTS</span>
-            <h2>Filter Clusters by Customer Attributes</h2>
-            <p>Find clusters whose average attribute values match your selected condition.</p>
+            <h2>Filter {algorithm === "gmm" ? "GMM" : "K-Means"} Clusters by Customer Attributes</h2>
+            <p>Find clusters from the selected algorithm whose average attribute values match your condition.</p>
           </div>
         </div>
         <div className="segment-filter-panel attribute-filter-panel">
@@ -369,6 +376,8 @@ export default function CustomerSegments({ apiUrl }) {
             <small>Compare against each cluster’s average {activeAttribute.label.toLowerCase()}</small>
           </label>
           <div className="segment-filter-summary">
+            <span className="soft-tag">{algorithm === "gmm" ? "GMM · 4 CLUSTERS" : "K-MEANS · 3 CLUSTERS"}</span>
+            <span className="soft-tag">{filteredRows.length} matching clusters</span>
           </div>
         </div>
         <div className="cluster-filter-results">

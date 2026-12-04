@@ -1,4 +1,5 @@
 import React from "react";
+import { modelResults } from "../data";
 
 export default function ChurnPredictionResult({ result }) {
   if (!result) return null;
@@ -9,12 +10,18 @@ export default function ChurnPredictionResult({ result }) {
     : 0;
   const isChurned = Number(result.churn_prediction) === 1;
 
-  // The API returns P(Churn). Convert it to the probability of the class
-  // actually predicted by the classifier.
+  // Show the probability of the class actually predicted by the classifier.
   const predictedClassProbability = isChurned
     ? churnProbability
     : 1 - churnProbability;
   const churnTone = isChurned ? "high" : "low";
+  const metrics = [
+    { label: "Accuracy", value: modelResults[0].accuracy },
+    { label: "Precision", value: modelResults[0].precision },
+    { label: "Recall", value: modelResults[0].recall },
+    { label: "F1-score", value: modelResults[0].f1 },
+    { label: "ROC-AUC", value: modelResults[0].auc },
+  ];
 
   return (
     <div className={`prediction-result prediction-result-${churnTone}`}>
@@ -36,8 +43,20 @@ export default function ChurnPredictionResult({ result }) {
         <span>Churn probability: <b>{(churnProbability * 100).toFixed(1)}%</b></span>
       </div>
 
- 
-       
+      <div className="prediction-model-summary">
+        <div className="prediction-model-heading">
+          <span className="field-label">MODEL USED</span>
+          <b>Logistic Regression · Baseline</b>
+        </div>
+        <div className="model-metrics-grid">
+          {metrics.map((metric) => (
+            <div className="model-metric" key={metric.label}>
+              <span>{metric.label}</span>
+              <strong>{metric.value}</strong>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

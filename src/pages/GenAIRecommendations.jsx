@@ -172,8 +172,8 @@ export default function GenAIRecommendations({ apiUrl }) {
   return (
     <>
       <PageHeading
-        title="GenAI strategic explanations"
-        subtitle="Turn a customer churn prediction into a clear, actionable retention brief. The selected Gemini prompting method uses the live churn model output and customer information to explain the risk and recommend next steps."
+        title="Churn & Retention"
+        subtitle="Predict customer churn, understand the risk, and generate actionable retention strategies with AI."
       />
 
       <form className="panel customer-form genai-customer-form" onSubmit={handleGenerate}>

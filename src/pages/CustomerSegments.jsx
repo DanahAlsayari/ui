@@ -360,7 +360,7 @@ export default function CustomerSegments({ apiUrl }) {
                 ["Engagement Score", tier?.profile.engagement_score, "", 2],
               ];
               return (
-                <div className="cluster-result-panel gmm-result-panel" style={{ "--cluster-accent": clusterColors[result.cluster] || clusterColors[0], "--cluster-tint": clusterTints[result.cluster] || clusterTints[0], "--cluster-border": clusterBorders[result.cluster] || clusterBorders[0], padding: 24, marginTop: 22 }}>
+                <div className="cluster-result-panel gmm-result-panel" style={{ "--cluster-accent": clusterColors[result.cluster] || clusterColors[0], "--cluster-tint": clusterTints[result.cluster] || clusterTints[0], "--cluster-border": clusterBorders[result.cluster] || clusterBorders[0], padding: 18, marginTop: 16 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 18, flexWrap: "wrap" }}>
                     <div className="cluster-result-top" style={{ margin: 0 }}>
                       <div className="cluster-result-check"><CheckCircle2 size={24} strokeWidth={2.5} /></div>
@@ -371,45 +371,22 @@ export default function CustomerSegments({ apiUrl }) {
                       </div>
                     </div>
                     <div style={{ minWidth: 150, padding: "14px 18px", borderRadius: 14, background: "var(--cluster-tint)", border: "1px solid var(--cluster-border)", textAlign: "center" }}>
-                      <span style={{ display: "block", fontSize: 11, fontWeight: 700, letterSpacing: ".06em", color: "var(--muted)" }}>MEMBERSHIP CONFIDENCE</span>
-                      <strong style={{ display: "block", fontSize: 28, lineHeight: 1.4, color: "var(--cluster-accent)" }}>{(Number(result.confidence || 0) * 100).toFixed(1)}%</strong>
+                      <span style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: ".05em", color: "var(--muted)" }}>MEMBERSHIP CONFIDENCE</span>
+                      <strong style={{ display: "block", fontSize: 22, lineHeight: 1.35, color: "var(--cluster-accent)" }}>{(Number(result.confidence || 0) * 100).toFixed(1)}%</strong>
                     </div>
                   </div>
 
-                  {tier && (
-                    <>
-                      <p style={{ margin: "18px 0 14px", color: "var(--muted)", lineHeight: 1.6 }}>{tier.description}</p>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))", gap: 10, marginBottom: 20 }}>
-                        <div className="model-metric"><span>Customers in tier</span><strong>{tier.customers.toLocaleString("en-US")}</strong></div>
-                        <div className="model-metric"><span>Share of customers</span><strong>{tier.share.toFixed(1)}%</strong></div>
-                      </div>
-                      <div style={{ marginBottom: 20 }}>
-                        <b style={{ display: "block", marginBottom: 12 }}>Average tier profile</b>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: 10 }}>
-                          {profileMetrics.map(([label, value, unit, digits, isRate]) => (
-                            <div key={label} style={{ padding: "13px 14px", border: "1px solid var(--border)", borderRadius: 12, background: "var(--surface, #fff)" }}>
-                              <span style={{ display: "block", fontSize: 11, color: "var(--muted)", marginBottom: 6 }}>{label}</span>
-                              <strong style={{ fontSize: 17, fontWeight: 700 }}>
-                                {isRate ? `${(Number(value) * 100).toFixed(digits)}%` : Number(value).toLocaleString("en-US", { maximumFractionDigits: digits })}
-                                {unit && !isRate ? <small style={{ fontSize: 10, marginLeft: 4, color: "var(--muted)" }}>{unit}</small> : null}
-                              </strong>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  )}
 
                   <div style={{ borderTop: "1px solid var(--border)", paddingTop: 18 }}>
                     <b style={{ display: "block", marginBottom: 12 }}>Membership probabilities</b>
                     <div style={{ display: "grid", gap: 11 }}>
                       {(result.probabilities || []).map((item) => (
                         <div key={item.name} style={{ display: "grid", gridTemplateColumns: "minmax(115px, 1fr) minmax(90px, 2fr) 48px", alignItems: "center", gap: 10 }}>
-                          <span style={{ fontSize: 12, fontWeight: item.name === result.cluster_name ? 700 : 500 }}>{item.name}</span>
+                          <span style={{ fontSize: 11, fontWeight: item.name === result.cluster_name ? 700 : 500 }}>{item.name}</span>
                           <div style={{ height: 8, background: "var(--border)", borderRadius: 99, overflow: "hidden" }}>
                             <i style={{ display: "block", height: "100%", width: `${Math.max(0, Math.min(100, Number(item.probability) * 100))}%`, background: item.name === result.cluster_name ? "var(--cluster-accent)" : "#AEB7C5", borderRadius: 99 }} />
                           </div>
-                          <strong style={{ fontSize: 12, textAlign: "right" }}>{(Number(item.probability) * 100).toFixed(1)}%</strong>
+                          <strong style={{ fontSize: 11, textAlign: "right" }}>{(Number(item.probability) * 100).toFixed(1)}%</strong>
                         </div>
                       ))}
                     </div>

@@ -35,14 +35,9 @@ export default function ChurnPredictionResult({ result }) {
         <span>Predicted class: <b>{result.churn_label}</b></span>
         <span>Churn probability: <b>{(churnProbability * 100).toFixed(1)}%</b></span>
       </div>
-      <p className="probability-note">
-        This is the model-estimated probability of the predicted class, not a guarantee that the prediction is correct.
-      </p>
-      <p className="result-explanation">
-        {isChurned
-          ? "This customer is predicted to leave. Consider taking retention actions."
-          : "This customer is predicted to stay. Keep maintaining their engagement."}
-      </p>
+
+ 
+       
     </div>
   );
 }

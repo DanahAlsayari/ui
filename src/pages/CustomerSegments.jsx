@@ -109,7 +109,14 @@ export default function CustomerSegments({ apiUrl }) {
 
   const fillDemoCustomer = (profile) => {
     const customer = algorithm === "gmm" ? gmmDemoCustomers[profile] : demoCustomers[profile];
-    setFormData({ ...customer });
+    const integerFields = ["recency_days", "purchase_frequency", "website_visits", "engagement_score", "loyalty_score"];
+    const normalizedCustomer = Object.fromEntries(
+      Object.entries(customer).map(([name, value]) => [
+        name,
+        integerFields.includes(name) ? Math.round(Number(value)) : value,
+      ])
+    );
+    setFormData(normalizedCustomer);
     setTouchedSliders({ discount_usage_rate:true, email_open_rate:true, cart_abandonment_rate:true });
     setValidationErrors({});
     setResult(null);

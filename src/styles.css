@@ -2636,3 +2636,70 @@ footer i {
     background-repeat: no-repeat;
     background-position: right 15px center;
 }
+
+
+/* GenAI: source-faithful paired prompt experiment */
+.genai-customer-form { margin-top: 17px; }
+.genai-customer-form .panel-heading { align-items: center; }
+.genai-process-brief { min-height: 0; margin-top: 18px; }
+.genai-process-brief > p { max-width: 850px; }
+.genai-method-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 13px;
+}
+.genai-method-steps > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px solid #e9ecf3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 13px;
+}
+.genai-method-steps b { color: #354158; font-size: 10px; }
+.genai-method-steps span { color: #788398; font-size: 10px; line-height: 1.65; }
+.genai-prediction-result { margin-top: 17px; }
+.genai-comparison-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 26px 0 13px;
+}
+.genai-comparison-heading h3 { margin: 5px 0; color: #253149; font: 800 17px Manrope, sans-serif; }
+.genai-comparison-heading p { margin: 0; color: #8993a5; font-size: 10px; line-height: 1.6; }
+.genai-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.genai-report-card { min-width: 0; }
+.genai-report-card .panel-heading { align-items: flex-start; }
+.genai-report-card .panel-heading h3 { margin: 8px 0 5px; }
+.genai-report-card .panel-heading p { max-width: 320px; }
+.genai-report-card .report-meta { margin: 13px 0; }
+.genai-report-card .report-sections { display: flex; flex-direction: column; gap: 17px; }
+.genai-report-card .report-section { border-top: 1px solid #edf0f5; padding-top: 13px; }
+.genai-report-card .report-section-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.genai-report-card .report-section-heading h4 { margin: 0; color: #354158; font-size: 11px; }
+.genai-report-card .report-section-number {
+  display: grid; width: 25px; height: 25px; place-items: center;
+  border-radius: 8px; background: #f0efff; color: #7167f8;
+  font-size: 9px; font-weight: 800;
+}
+.genai-report-card .report-risk-copy { margin: 0; color: #69758b; font-size: 10px; line-height: 1.8; }
+.genai-report-card .report-action-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.genai-report-card .report-action-list li { display: flex; align-items: flex-start; gap: 9px; }
+.genai-report-card .report-action-list p { margin: 0; color: #69758b; font-size: 10px; line-height: 1.75; }
+.genai-report-card .report-item-number {
+  display: grid; flex: 0 0 21px; height: 21px; place-items: center;
+  border-radius: 50%; background: #f4f5f9; color: #657187;
+  font-size: 9px; font-weight: 800;
+}
+.genai-method-notes { margin-top: 16px; }
+.genai-method-notes .small-notice { color: #8b95a6; line-height: 1.7; }
+@media(max-width:900px) {
+  .genai-report-grid { grid-template-columns: 1fr; }
+}
+@media(max-width:600px) {
+  .genai-method-steps { grid-template-columns: 1fr; }
+  .genai-comparison-heading { align-items: flex-start; flex-direction: column; }
+}

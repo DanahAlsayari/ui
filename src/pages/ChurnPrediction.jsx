@@ -1,14 +1,14 @@
 import React from "react";
 import { useState } from "react";
 import { Activity, AlertTriangle, RefreshCw, RotateCcw } from "lucide-react";
-import { customerFields, modelResults } from "../data";
+import { customerFields, initialCustomer, modelResults } from "../data";
+import ChurnPredictionResult from "../components/ChurnPredictionResult";
 import { PageHeading, Notice } from "../components/Layout";
 
 // Form page for submitting the 15 customer features to the churn prediction API.
 export default function ChurnPrediction({ apiUrl }) {
-  // Start with an empty form so every prediction is based on user-entered values.
-  const emptyCustomer = Object.fromEntries(customerFields.map((field) => [field.name, ""]));
-  const [customer, setCustomer] = useState(emptyCustomer);
+  // Use the same starting customer profile as the GenAI page.
+  const [customer, setCustomer] = useState(() => ({ ...initialCustomer }));
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -84,7 +84,7 @@ export default function ChurnPrediction({ apiUrl }) {
 
   // Restore the example profile so the user can start a fresh prediction.
   function resetForm() {
-    setCustomer(emptyCustomer);
+    setCustomer({ ...initialCustomer });
     setResult(null);
     setError("");
   }
@@ -116,6 +116,7 @@ export default function ChurnPrediction({ apiUrl }) {
               {field.options ? (
                 <select
                   value={customer[field.name]}
+                  required
                   onChange={(event) => updateCustomer(field.name, event.target.value)}
                 >
                   <option value="">Select {field.label.toLowerCase()}</option>
@@ -150,6 +151,7 @@ export default function ChurnPrediction({ apiUrl }) {
                   max={field.max}
                   step={field.step}
                   value={customer[field.name]}
+                  required
                   placeholder={`Range: ${Number(field.min).toLocaleString("en-US")} – ${Number(field.max).toLocaleString("en-US")}`}
                   className="range-placeholder"
                   onChange={(event) => updateCustomer(field.name, event.target.value)}
@@ -171,40 +173,8 @@ export default function ChurnPrediction({ apiUrl }) {
           </div>
         )}
 
-        {/* Display the API response only after a successful prediction. */}
-        {result && (() => {
-          const churnProbability = Math.min(1, Math.max(0, Number(result.churn_probability) || 0));
-          const isChurned = Number(result.churn_prediction) === 1;
-          const predictionConfidence = Math.max(churnProbability, 1 - churnProbability);
-          const churnTone = isChurned ? "high" : "low";
-          return (
-            <div className={`prediction-result prediction-result-${churnTone}`}>
-              <div className="result-top">
-                <div>
-                  <span className="field-label">PREDICTED CUSTOMER STATUS</span>
-                  <h3>{result.churn_label}</h3>
-                </div>
-                <div className="probability">
-                  <strong>{(predictionConfidence * 100).toFixed(1)}%</strong>
-                  <small>Prediction confidence</small>
-                </div>
-              </div>
-              <div className="probability-track">
-                <i style={{ width: `${predictionConfidence * 100}%` }} />
-              </div>
-              <div className="prediction-confidence-details">
-                <span>Predicted class: <b>{result.churn_label}</b></span>
-                <span>Churn probability: <b>{(churnProbability * 100).toFixed(1)}%</b></span>
-              </div>
-              <p className="probability-note">Confidence is the model’s estimated probability for the predicted class (the higher of the two class probabilities). It is not a guarantee that the prediction is correct.</p>
-              <p className="result-explanation">
-                {isChurned
-                  ? "This customer is predicted to leave. Consider taking retention actions."
-                  : "This customer is predicted to stay. Keep maintaining their engagement."}
-              </p>
-            </div>
-          );
-        })()}
+        <ChurnPredictionResult result={result} />
+
       </form>
 
       {/* Selected model and its recorded offline evaluation metrics. */}

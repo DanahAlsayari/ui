@@ -260,6 +260,10 @@ export default function GenAIRecommendations({ apiUrl }) {
 
       <ChurnPredictionResult result={prediction} />
 
+      <div style={{ marginTop: "36px" }}>
+        <ReportCard method={selectedMethod} result={report} loading={loading} />
+      </div>
+
       <section className="panel mt-panel">
         <div className="panel-heading">
           <div>
@@ -291,10 +295,6 @@ export default function GenAIRecommendations({ apiUrl }) {
           ))}
         </div>
       </section>
-
-      <div style={{ marginTop: "36px" }}>
-        <ReportCard method={selectedMethod} result={report} loading={loading} />
-      </div>
     </>
   );
 }

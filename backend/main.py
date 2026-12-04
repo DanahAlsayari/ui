@@ -363,17 +363,15 @@ Customer Information:
 # -----------------------------------------------------------------------------
 # GenAI request schema and API routes
 # -----------------------------------------------------------------------------
-class InsightCustomerContext(BaseModel):
- model_config=ConfigDict(extra="forbid")
- recency_days:int=Field(ge=0,le=10000)
- loyalty_score:float=Field(ge=0,le=100)
- cart_abandonment_rate:float=Field(ge=0,le=1)
-
 class InsightRequest(BaseModel):
- customer:InsightCustomerContext
+ model_config=ConfigDict(extra="forbid")
+ customer:ClusterCustomerInput
  method:str=Field(pattern="^(Zero-shot|Few-shot)$")
  churn_probability:float=Field(ge=0,le=1)
  churn_prediction:int=Field(ge=0,le=1)
+ kmeans_persona:str=Field(min_length=1,max_length=100)
+ gmm_persona:str=Field(min_length=1,max_length=100)
+ gmm_confidence:float=Field(ge=0,le=1)
 
 # Health endpoint: reports API availability and required configuration.
 @app.get("/api/health")
@@ -451,7 +449,16 @@ def insights(payload:InsightRequest):
  try:
   from google import genai
   c=payload.customer
-  values={"churn_prediction":payload.churn_prediction,"churn_probability":f"{payload.churn_probability*100:.1f}%","recency_days":c.recency_days,"loyalty_score":c.loyalty_score,"cart_abandonment_rate":f"{c.cart_abandonment_rate*100:.1f}%"}
+  values={
+   "churn_prediction":payload.churn_prediction,
+   "churn_probability":f"{payload.churn_probability*100:.1f}%",
+   "recency_days":c.recency_days,
+   "loyalty_score":c.loyalty_score,
+   "cart_abandonment_rate":f"{c.cart_abandonment_rate*100:.1f}%",
+   "kmeans_persona":payload.kmeans_persona,
+   "gmm_persona":payload.gmm_persona,
+   "gmm_confidence":f"{payload.gmm_confidence*100:.1f}%"
+  }
   prompt=(ZERO_SHOT if payload.method=="Zero-shot" else FEW_SHOT).format(**values)
   model_name=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
   client=genai.Client(api_key=key)

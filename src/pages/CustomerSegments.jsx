@@ -117,7 +117,7 @@ export default function CustomerSegments({ apiUrl }) {
   };
 
   const updateField = (name, value, type) => {
-    const numericValue = value === "" ? "" : ["recency_days", "purchase_frequency", "website_visits", "engagement_score"].includes(name) ? Math.round(Number(value)) : Number(value);
+    const numericValue = value === "" ? "" : ["recency_days", "purchase_frequency", "website_visits", "engagement_score", "loyalty_score"].includes(name) ? Math.round(Number(value)) : Number(value);
     setFormData((current) => ({ ...current, [name]: type === "select" ? value : numericValue }));
     if (type === "slider") setTouchedSliders((current) => ({ ...current, [name]: true }));
     setValidationErrors((current) => ({ ...current, [name]: "" }));
@@ -322,7 +322,7 @@ export default function CustomerSegments({ apiUrl }) {
                       type="number"
                       min={field.min}
                       max={field.max}
-                      step={["recency_days", "purchase_frequency", "website_visits", "engagement_score"].includes(field.name) ? 1 : field.step}
+                      step={["recency_days", "purchase_frequency", "website_visits", "engagement_score", "loyalty_score"].includes(field.name) ? 1 : field.step}
                       value={formData[field.name]}
                       aria-invalid={Boolean(validationErrors[field.name])}
                       placeholder={`Range: ${Number(field.min).toLocaleString("en-US")} – ${Number(field.max).toLocaleString("en-US")}`}

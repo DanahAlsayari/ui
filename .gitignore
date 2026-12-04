@@ -5,6 +5,8 @@ backend/.env
 backend/.venv/
 backend/__pycache__/
 backend/artifacts/
+!backend/artifacts/
+!backend/artifacts/*.joblib
 *.py[cod]
 node_modules/
 dist/

@@ -2625,3 +2625,14 @@ footer i {
 .cluster-filter-result span{margin-left:auto;color:#7d889a;font-size:10px;text-align:right;white-space:nowrap}
 @media(max-width:900px){.cluster-filter-results{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.cluster-filter-results{grid-template-columns:1fr}.cluster-filter-result{flex-wrap:wrap}.cluster-filter-result span{margin-left:17px}}
+
+
+/* Nudge the algorithm selector chevron slightly to the left */
+.segment-algorithm-toolbar .segment-filter-control select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2369768b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+}

@@ -2724,3 +2724,18 @@ footer i {
   border: 1px solid #e9ecf3; border-radius: 20px; background: #fafbfe;
   padding: 6px 9px; color: #69758b; font-size: 9px;
 }
+
+
+.genai-live-evaluation { margin-top: 16px; }
+.genai-live-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-top: 12px; }
+.genai-live-metric { border: 1px solid #edf0f5; border-radius: 11px; padding: 12px; }
+.genai-live-metric > b { display: block; margin-bottom: 10px; color: #354158; font-size: 10px; }
+.genai-live-metric > div { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #f0f2f6; }
+.genai-live-metric span { color: #8993a5; font-size: 9px; }
+.genai-live-metric strong { color: #59657b; font-size: 10px; }
+.genai-preference { margin-top: 14px; border: 1px solid #dcd9ff; border-radius: 11px; background: #faf9ff; padding: 14px; }
+.genai-preference h4 { margin: 6px 0; color: #5d53df; font: 800 15px Manrope, sans-serif; }
+.genai-preference p { margin: 0; color: #69758b; font-size: 10px; line-height: 1.7; }
+@media(max-width:700px) {
+  .genai-live-metrics { grid-template-columns: 1fr; }
+}

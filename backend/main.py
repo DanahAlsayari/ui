@@ -38,7 +38,9 @@ def generate_gemini_content(client, model_name, prompt, attempts=3):
    time.sleep(1.5*(2**attempt))
  raise last_error
 
-app.add_middleware(CORSMiddleware,allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS","https://ui-p2iak52wy-danah7.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()],allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
+allowed_origins={origin.strip() for origin in os.getenv("CORS_ORIGINS","https://ui-p2iak52wy-danah7.vercel.app,http://localhost:5173,http://127.0.0.1:5173").split(",") if origin.strip()}
+allowed_origins.add("https://ui-danah7.vercel.app")
+app.add_middleware(CORSMiddleware,allow_origins=sorted(allowed_origins),allow_credentials=True,allow_methods=["*"],allow_headers=["*"])
 
 # -----------------------------------------------------------------------------
 # Request schema: validate all 15 customer features before model inference

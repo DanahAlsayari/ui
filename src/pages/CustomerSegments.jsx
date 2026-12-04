@@ -22,16 +22,16 @@ const formatReason = (reason) => {
 };
 
 const clusterDescriptions = {
-  "High-Volume Buyers": "Customers who purchase frequently and spend the most. Retain their value with loyalty rewards and recognition.",
-  "Low-Engagement Customers": "Customers with fewer visits, lower email interaction, and the highest observed churn. Prioritize re-engagement campaigns.",
-  "Engaged Light Buyers": "Customers who respond well to engagement but purchase less often. Encourage more frequent purchases with relevant recommendations.",
+  "High-Volume Buyers": "Customers who buy frequently and spend the most.",
+  "Low-Engagement Customers": "Customers who open fewer emails and abandon more carts.",
+  "Engaged Light Buyers": "Customers who purchase less often but respond well to emails.",
 };
 
 const gmmSegments = [
-  { name:"One-time Buyers", customers:14813, share:14.813, churn_rate:48.6, profile:{purchase_frequency:1.00,avg_order_value:209.49,total_spent:215.09,recency_days:184,website_visits:4.49,discount_usage_rate:0.427,email_open_rate:0.475,cart_abandonment_rate:0.455,loyalty_score:54.77,engagement_score:51.02}, description:"Customers with a single purchase. Encourage a second purchase with relevant follow-up offers.", action:"Send a personalized second-purchase offer." },
-  { name:"Occasional Buyers", customers:22046, share:22.046, churn_rate:47.8, profile:{purchase_frequency:2.45,avg_order_value:210.08,total_spent:527.54,recency_days:183,website_visits:11.73,discount_usage_rate:0.425,email_open_rate:0.473,cart_abandonment_rate:0.450,loyalty_score:54.40,engagement_score:51.17}, description:"Customers who purchase occasionally and may benefit from timely reminders.", action:"Use reminders and product recommendations to encourage repeat purchases." },
-  { name:"Regular Buyers", customers:38290, share:38.290, churn_rate:46.8, profile:{purchase_frequency:8.24,avg_order_value:205.98,total_spent:1714.19,recency_days:182,website_visits:40.74,discount_usage_rate:0.425,email_open_rate:0.474,cart_abandonment_rate:0.451,loyalty_score:54.58,engagement_score:51.17}, description:"Customers with regular purchasing activity and moderate overall spend.", action:"Recommend relevant products and maintain consistent engagement." },
-  { name:"Heavy Users", customers:24851, share:24.851, churn_rate:42.6, profile:{purchase_frequency:32.03,avg_order_value:215.24,total_spent:6999.17,recency_days:183,website_visits:159.64,discount_usage_rate:0.428,email_open_rate:0.476,cart_abandonment_rate:0.450,loyalty_score:54.77,engagement_score:51.28}, description:"Customers with the highest purchase frequency, spending, and website activity.", action:"Recognize high-value activity with priority support and loyalty benefits." },
+  { name:"One-time Buyers", customers:14813, share:14.813, churn_rate:48.6, profile:{purchase_frequency:1.00,avg_order_value:209.49,total_spent:215.09,recency_days:184,website_visits:4.49,discount_usage_rate:0.427,email_open_rate:0.475,cart_abandonment_rate:0.455,loyalty_score:54.77,engagement_score:51.02}, description:"Customers who have made one purchase, with the lowest purchase frequency and total spend among the four GMM tiers.", action:"Send a personalized second-purchase offer." },
+  { name:"Occasional Buyers", customers:22046, share:22.046, churn_rate:47.8, profile:{purchase_frequency:2.45,avg_order_value:210.08,total_spent:527.54,recency_days:183,website_visits:11.73,discount_usage_rate:0.425,email_open_rate:0.473,cart_abandonment_rate:0.450,loyalty_score:54.40,engagement_score:51.17}, description:"Customers who make occasional purchases, averaging about 2.45 purchases and 527.54 in total spend.", action:"Use reminders and product recommendations to encourage repeat purchases." },
+  { name:"Regular Buyers", customers:38290, share:38.290, churn_rate:46.8, profile:{purchase_frequency:8.24,avg_order_value:205.98,total_spent:1714.19,recency_days:182,website_visits:40.74,discount_usage_rate:0.425,email_open_rate:0.474,cart_abandonment_rate:0.451,loyalty_score:54.58,engagement_score:51.17}, description:"Customers with regular purchasing activity, averaging about 8.24 purchases and 1,714.19 in total spend.", action:"Recommend relevant products and maintain consistent engagement." },
+  { name:"Heavy Users", customers:24851, share:24.851, churn_rate:42.6, profile:{purchase_frequency:32.03,avg_order_value:215.24,total_spent:6999.17,recency_days:183,website_visits:159.64,discount_usage_rate:0.428,email_open_rate:0.476,cart_abandonment_rate:0.450,loyalty_score:54.77,engagement_score:51.28}, description:"Customers with the highest purchase frequency, total spend, and website activity among the four GMM tiers.", action:"Recognize high-value activity with priority support and loyalty benefits." },
 ];
 
 export default function CustomerSegments({ apiUrl }) {
@@ -248,14 +248,6 @@ export default function CustomerSegments({ apiUrl }) {
                   <b>{Number(segment.share).toFixed(1)}%</b>
                 </div>
                 <p>{description}</p>
-                <div className="segment-action">
-                  <b>Recommended action</b>
-                  <span>{{
-                    "High-Volume Buyers": "Protect loyalty with exclusive rewards.",
-                    "Low-Engagement Customers": "Prioritize re-engagement and recover abandoned carts.",
-                    "Engaged Light Buyers": "Use relevant recommendations to increase purchase frequency."
-                  }[segment.name] || segment.action || "Use targeted engagement to improve retention."}</span>
-                </div>
               </article>
             );
           }) : (

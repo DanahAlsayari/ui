@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
-import { customerFields, initialCustomer } from "../data";
+import { Activity, AlertTriangle, Sparkles } from "lucide-react";
+import { customerFields, initialCustomer, modelResults } from "../data";
 import { PageHeading } from "../components/Layout";
 import ChurnPredictionResult from "../components/ChurnPredictionResult";
 
@@ -259,6 +259,38 @@ export default function GenAIRecommendations({ apiUrl }) {
       </form>
 
       <ChurnPredictionResult result={prediction} />
+
+      <section className="panel mt-panel">
+        <div className="panel-heading">
+          <div>
+            <h3>Model Evaluation Metrics</h3>
+            <p>Test-set performance of the selected Logistic Regression baseline. These metrics describe overall model performance.</p>
+          </div>
+          <span className="soft-tag">SELECTED MODEL</span>
+        </div>
+        <div className="model-summary">
+          <div className="model-summary-icon"><Activity size={19} /></div>
+          <div>
+            <b>Logistic Regression · Baseline</b>
+            <p>Selected to estimate customer churn using the 15 customer features, with One-Hot Encoding for categorical data and StandardScaler for numerical data.</p>
+          </div>
+        </div>
+        <div className="model-metrics-grid">
+          {[
+            { label: "Accuracy", value: modelResults[0].accuracy, detail: "Overall correct predictions" },
+            { label: "Precision", value: modelResults[0].precision, detail: "Correct positive predictions" },
+            { label: "Recall", value: modelResults[0].recall, detail: "Churn cases correctly identified" },
+            { label: "F1-score", value: modelResults[0].f1, detail: "Balance of precision and recall" },
+            { label: "ROC-AUC", value: modelResults[0].auc, detail: "Ability to distinguish the classes" },
+          ].map((metric) => (
+            <div className="model-metric" key={metric.label}>
+              <span>{metric.label}</span>
+              <strong>{metric.value}</strong>
+              <small>{metric.detail}</small>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <ReportCard method={selectedMethod} result={report} loading={loading} />
     </>

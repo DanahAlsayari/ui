@@ -85,8 +85,30 @@ export default function CustomerSegments({ apiUrl }) {
     engagedLight: { age_group:"18-24", gender:"Female", region:"East", customer_segment:"Returning", preferred_channel:"Online", purchase_frequency:4, avg_order_value:196, total_spent:775, recency_days:15, website_visits:20, discount_usage_rate:0.30, email_open_rate:0.85, cart_abandonment_rate:0.15, loyalty_score:65, engagement_score:85 },
   };
 
+  // GMM uses only the 10 numeric clustering features, so these tests are
+  // populated from the displayed GMM segment averages.
+  const gmmDemoCustomers = {
+    oneTime: { age_group:"25-34", gender:"Female", region:"Central", customer_segment:"New", preferred_channel:"Online", purchase_frequency:1.00, avg_order_value:209.49, total_spent:215.09, recency_days:183.91, website_visits:4.49, discount_usage_rate:0.427, email_open_rate:0.475, cart_abandonment_rate:0.455, loyalty_score:54.77, engagement_score:51.02 },
+    occasional: { age_group:"25-34", gender:"Female", region:"Central", customer_segment:"Returning", preferred_channel:"Online", purchase_frequency:2.45, avg_order_value:210.08, total_spent:527.54, recency_days:182.80, website_visits:11.73, discount_usage_rate:0.425, email_open_rate:0.473, cart_abandonment_rate:0.450, loyalty_score:54.40, engagement_score:51.17 },
+    regular: { age_group:"35-44", gender:"Male", region:"Central", customer_segment:"Returning", preferred_channel:"Online", purchase_frequency:8.24, avg_order_value:205.98, total_spent:1714.19, recency_days:182.37, website_visits:40.74, discount_usage_rate:0.425, email_open_rate:0.474, cart_abandonment_rate:0.451, loyalty_score:54.58, engagement_score:51.17 },
+    heavy: { age_group:"35-44", gender:"Male", region:"Central", customer_segment:"VIP", preferred_channel:"Online", purchase_frequency:32.03, avg_order_value:215.24, total_spent:6999.17, recency_days:182.56, website_visits:159.64, discount_usage_rate:0.428, email_open_rate:0.476, cart_abandonment_rate:0.450, loyalty_score:54.77, engagement_score:51.28 },
+  };
+
+  const demoTests = algorithm === "gmm"
+    ? [
+        { key:"oneTime", label:"Test: One-time Buyer" },
+        { key:"occasional", label:"Test: Occasional Buyer" },
+        { key:"regular", label:"Test: Regular Buyer" },
+        { key:"heavy", label:"Test: Heavy User" },
+      ]
+    : [
+        { key:"highVolume", label:"Test: High-Volume Buyer" },
+        { key:"lowEngagement", label:"Test: Low-Engagement" },
+        { key:"engagedLight", label:"Test: Engaged Light Buyer" },
+      ];
+
   const fillDemoCustomer = (profile) => {
-    const customer = demoCustomers[profile];
+    const customer = algorithm === "gmm" ? gmmDemoCustomers[profile] : demoCustomers[profile];
     setFormData({ ...customer });
     setTouchedSliders({ discount_usage_rate:true, email_open_rate:true, cart_abandonment_rate:true });
     setValidationErrors({});
@@ -256,9 +278,9 @@ export default function CustomerSegments({ apiUrl }) {
 
           <form onSubmit={identifyCluster}>
             <div className="demo-fill-actions" style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16}}>
-              <button type="button" className="secondary-button" onClick={() => fillDemoCustomer("highVolume")}>Test: High-Volume Buyer</button>
-              <button type="button" className="secondary-button" onClick={() => fillDemoCustomer("lowEngagement")}>Test: Low-Engagement</button>
-              <button type="button" className="secondary-button" onClick={() => fillDemoCustomer("engagedLight")}>Test: Engaged Light Buyer</button>
+              {demoTests.map((test) => (
+                <button key={test.key} type="button" className="secondary-button" onClick={() => fillDemoCustomer(test.key)}>{test.label}</button>
+              ))}
             </div>
             <div className="customer-fields cluster-customer-fields">
               {fields.map((field) => (

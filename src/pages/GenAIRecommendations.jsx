@@ -1,10 +1,21 @@
-import React from "react";
-import { useState } from "react";
-import { AlertTriangle, CheckCircle2, RefreshCw, Sparkles } from "lucide-react";
-import { genaiMethods, initialCustomer } from "../data";
-import { PageHeading, Notice } from "../components/Layout";
+import React, { useMemo, useState } from "react";
+import { Activity, AlertTriangle, CheckCircle2, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
+import { customerFields, initialCustomer } from "../data";
+import { PageHeading } from "../components/Layout";
 
-// Combines a churn prediction with Gemini to generate a customer retention briefing.
+const METHODS = [
+  {
+    key: "Zero-shot",
+    title: "Zero-Shot Prompting",
+    description: "Direct instructions with customer information. No worked examples are provided.",
+  },
+  {
+    key: "Few-shot",
+    title: "Few-Shot Prompting",
+    description: "The same task and output structure, preceded by two example reports (high-risk and low-risk customers).",
+  },
+];
+
 function parseExecutiveReport(rawReport) {
   const headings = ["Risk Summary", "Retention Recommendations", "Strategic Rationale"];
   const sections = [];
@@ -21,7 +32,7 @@ function parseExecutiveReport(rawReport) {
       return;
     }
     if (!current) {
-      current = { title: "Executive Briefing", items: [] };
+      current = { title: "Report", items: [] };
       sections.push(current);
     }
     current.items.push(line.replace(/^\d+[.)]\s*/, ""));
@@ -29,220 +40,283 @@ function parseExecutiveReport(rawReport) {
   return sections;
 }
 
+function ReportCard({ method, result }) {
+  const sections = useMemo(() => parseExecutiveReport(result?.report), [result?.report]);
+  return (
+    <section className="panel genai-report-card">
+      <div className="panel-heading">
+        <div>
+          <span className="soft-tag">{method.key.toUpperCase()}</span>
+          <h3>{method.title}</h3>
+          <p>{method.description}</p>
+        </div>
+        {result && <span className="service-pill connected"><CheckCircle2 size={12} /> Generated</span>}
+      </div>
+      {result ? (
+        <>
+          <div className="report-meta">{result.provider} · {result.model} · {result.method}</div>
+          <div className="report-sections">
+            {sections.map((section, sectionIndex) => (
+              <section className={`report-section report-section-${sectionIndex}`} key={section.title}>
+                <div className="report-section-heading">
+                  <span className="report-section-number">0{sectionIndex + 1}</span>
+                  <h4>{section.title}</h4>
+                </div>
+                {section.title === "Retention Recommendations" ? (
+                  <ol className="report-action-list">
+                    {section.items.map((item, index) => (
+                      <li key={index}>
+                        <span className="report-item-number">{index + 1}</span>
+                        <p>{item}</p>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="report-risk-copy">{section.items.join(" ")}</p>}
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="empty-brief">
+          <div><Sparkles size={20} /></div>
+          <b>Waiting for generation</b>
+          <p>Run the comparison to generate this report from the live churn prediction.</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function GenAIRecommendations({ apiUrl }) {
-  const [method, setMethod] = useState("Few-shot");
-  const [customer, setCustomer] = useState(initialCustomer);
+  const [customer, setCustomer] = useState(() => ({ ...initialCustomer }));
   const [prediction, setPrediction] = useState(null);
-  const [report, setReport] = useState(null);
+  const [reports, setReports] = useState({ "Zero-shot": null, "Few-shot": null });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Changes to the report inputs invalidate the previous prediction and briefing.
   function updateCustomer(fieldName, value) {
     setCustomer((current) => ({ ...current, [fieldName]: value }));
     setPrediction(null);
-    setReport(null);
+    setReports({ "Zero-shot": null, "Few-shot": null });
+    setError("");
   }
 
-  // Generate a fresh prediction if needed, then request a Gemini report.
+  function buildPayload() {
+    return Object.fromEntries(
+      Object.entries(customer).map(([key, value]) => [
+        key,
+        customerFields.find((field) => field.name === key)?.options ? value : Number(value),
+      ])
+    );
+  }
+
+  async function requestReport(method, customerPrediction, customerPayload) {
+    const response = await fetch(`${apiUrl}/api/insights`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customer: {
+          recency_days: customerPayload.recency_days,
+          loyalty_score: customerPayload.loyalty_score,
+          cart_abandonment_rate: customerPayload.cart_abandonment_rate,
+        },
+        method,
+        churn_prediction: customerPrediction.churn_prediction,
+        churn_probability: customerPrediction.churn_probability,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || `${method} generation failed`);
+    return data;
+  }
+
   async function handleGenerate(event) {
     event.preventDefault();
     setLoading(true);
     setError("");
-    setReport(null);
+    setPrediction(null);
+    setReports({ "Zero-shot": null, "Few-shot": null });
 
     try {
-      let currentPrediction = prediction;
-
-      if (!currentPrediction) {
-        const predictionResponse = await fetch(`${apiUrl}/api/predict/churn`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(customer),
-        });
-        const predictionData = await predictionResponse.json();
-
-        if (!predictionResponse.ok) {
-          throw new Error(predictionData.detail || "Prediction failed");
-        }
-
-        currentPrediction = predictionData;
-        setPrediction(predictionData);
-      }
-
-      const reportResponse = await fetch(`${apiUrl}/api/insights`, {
+      const payload = buildPayload();
+      const predictionResponse = await fetch(`${apiUrl}/api/predict/churn`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customer: {
-            recency_days: customer.recency_days,
-            loyalty_score: customer.loyalty_score,
-            cart_abandonment_rate: customer.cart_abandonment_rate,
-          },
-          method,
-          churn_prediction: currentPrediction.churn_prediction,
-          churn_probability: currentPrediction.churn_probability,
-        }),
+        body: JSON.stringify(payload),
       });
-      const reportData = await reportResponse.json();
-
-      if (!reportResponse.ok) {
-        throw new Error(reportData.detail || "GenAI request failed");
+      const predictionData = await predictionResponse.json();
+      if (!predictionResponse.ok) {
+        const detail = Array.isArray(predictionData.detail)
+          ? predictionData.detail.map((item) => item.msg).join(", ")
+          : predictionData.detail;
+        throw new Error(detail || "Churn prediction failed");
       }
+      setPrediction(predictionData);
 
-      setReport(reportData);
+      // Both original project prompt templates receive the same real model output.
+      const [zeroShot, fewShot] = await Promise.all([
+        requestReport("Zero-shot", predictionData, payload),
+        requestReport("Few-shot", predictionData, payload),
+      ]);
+      setReports({ "Zero-shot": zeroShot, "Few-shot": fewShot });
     } catch (requestError) {
-      setError(requestError.message || "GenAI service unavailable");
+      setError(requestError.message || "Unable to complete the GenAI comparison.");
     } finally {
       setLoading(false);
     }
   }
 
-  const selectedMethod = genaiMethods.find((item) => item.name === method);
+  function resetForm() {
+    setCustomer({ ...initialCustomer });
+    setPrediction(null);
+    setReports({ "Zero-shot": null, "Few-shot": null });
+    setError("");
+  }
+
+  const churnProbability = prediction ? Number(prediction.churn_probability) : null;
+  const isChurn = prediction?.churn_prediction === 1;
 
   return (
     <>
       <PageHeading
         eyebrow="GENERATIVE AI"
-        title="Retention recommendations"
-        subtitle="Generate an executive briefing from a real churn prediction using the project's Zero-shot or Few-shot approach."
+        title="Customer retention advisory"
+        subtitle="Run the live churn model, then compare the original Zero-Shot and Few-Shot Gemini prompt templates on the same customer."
       />
 
-      <div className="content-grid insight-grid">
-        <form className="panel" onSubmit={handleGenerate}>
-          <div className="panel-heading">
-            <div>
-              <h3>Generate customer briefing</h3>
-              <p>Adjust the customer indicators used by the model and report.</p>
-            </div>
+      <form className="panel customer-form genai-customer-form" onSubmit={handleGenerate}>
+        <div className="panel-heading">
+          <div>
+            <h3>Customer information</h3>
+            <p>Enter the same 15 customer features required by the deployed churn prediction model.</p>
           </div>
+          <button type="button" className="reset-button" onClick={resetForm}>
+            <RotateCcw size={13} /> Reset
+          </button>
+        </div>
 
-          {/* These indicators are the customer values highlighted in the prompt. */}
-          <div className="customer-fields compact-fields">
-            <label className="customer-field">
-              <span>Recency (days)</span>
-              <input
-                type="number"
-                min="0"
-                value={customer.recency_days}
-                onChange={(event) => updateCustomer("recency_days", Number(event.target.value))}
-              />
+        <div className="customer-fields">
+          {customerFields.map((field) => (
+            <label className="customer-field" key={field.name}>
+              <span>{field.label}</span>
+              {field.options ? (
+                <select
+                  value={customer[field.name]}
+                  onChange={(event) => updateCustomer(field.name, event.target.value)}
+                  required
+                >
+                  {field.options.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              ) : field.min === 0 && field.max === 1 ? (
+                <div className="customer-slider">
+                  <div className="customer-slider-heading">
+                    <span>Value</span>
+                    <strong>{Number(customer[field.name]).toFixed(2)}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={field.min}
+                    max={field.max}
+                    step={field.step}
+                    value={customer[field.name]}
+                    aria-label={field.label}
+                    onChange={(event) => updateCustomer(field.name, Number(event.target.value))}
+                  />
+                  <div className="customer-slider-limits"><span>0</span><span>1</span></div>
+                </div>
+              ) : (
+                <input
+                  type="number"
+                  min={field.min}
+                  max={field.max}
+                  step={field.step}
+                  value={customer[field.name]}
+                  onChange={(event) => updateCustomer(field.name, event.target.value)}
+                  required
+                />
+              )}
             </label>
-            <label className="customer-field">
-              <span>Loyalty score</span>
-              <input
-                type="number"
-                min="0"
-                max="100"
-                value={customer.loyalty_score}
-                onChange={(event) => updateCustomer("loyalty_score", Number(event.target.value))}
-              />
-            </label>
-            <label className="customer-field">
-              <span>Cart abandonment (0–1)</span>
-              <input
-                type="number"
-                min="0"
-                max="1"
-                step=".01"
-                value={customer.cart_abandonment_rate}
-                onChange={(event) =>
-                  updateCustomer("cart_abandonment_rate", Number(event.target.value))
-                }
-              />
-            </label>
-          </div>
+          ))}
+        </div>
 
-          {/* Let the user choose between the two prompting methods in the project. */}
-          <span className="field-label method-label">PROMPTING METHOD</span>
-          <div className="choice-grid">
-            {genaiMethods.map((item) => (
-              <button
-                type="button"
-                key={item.name}
-                className={method === item.name ? "chosen" : ""}
-                onClick={() => setMethod(item.name)}
-              >
-                {item.name}
-              </button>
+        <div className="briefing method-brief genai-process-brief">
+          <span className="soft-tag">ORIGINAL PROJECT WORKFLOW</span>
+          <h3>One prediction · Two prompting techniques</h3>
+          <p>The customer is first evaluated by the deployed Logistic Regression pipeline. Its predicted class and churn probability are then passed unchanged to both Gemini prompts.</p>
+          <div className="genai-method-steps">
+            {METHODS.map((method, index) => (
+              <div key={method.key}>
+                <b>0{index + 1} · {method.title}</b>
+                <span>{method.description}</span>
+              </div>
             ))}
           </div>
+        </div>
 
-          <div className="briefing method-brief">
-            <span className="soft-tag">{selectedMethod.name.toUpperCase()}</span>
-            <h3>{selectedMethod.title}</h3>
-            <p>{selectedMethod.description}</p>
-            <b>Prompt inputs</b>
-            <ul>
-              {selectedMethod.inputs.map((input) => <li key={input}>{input}</li>)}
-            </ul>
-          </div>
+        <button className="primary-button full-button" type="submit" disabled={loading}>
+          {loading ? <RefreshCw className="spin" size={15} /> : <Sparkles size={15} />}
+          {loading ? "Predicting and generating both reports…" : "Predict churn & compare both prompts"}
+        </button>
 
-          <button className="primary-button full-button" type="submit" disabled={loading}>
-            {loading ? <RefreshCw className="spin" size={15} /> : <Sparkles size={15} />}
-            {loading ? "Generating briefing…" : "Predict and generate briefing"}
-          </button>
+        {error && <div className="error-panel"><AlertTriangle size={16} /><span>{error}</span></div>}
+      </form>
 
-          {error && (
-            <div className="error-panel">
-              <AlertTriangle size={16} />
-              <span>{error}</span>
-            </div>
-          )}
-        </form>
-
-        {/* Gemini output is rendered as text; no generated content is hard-coded here. */}
-        <section className="panel">
-          <div className="panel-heading">
+      {prediction && (
+        <section className={`prediction-result ${isChurn ? "prediction-result-high" : "prediction-result-low"} genai-prediction-result`}>
+          <div className="result-top">
             <div>
-              <h3>Generated executive report</h3>
-              <p>Live Gemini output based on the returned model estimate.</p>
+              <span className="field-label">LIVE CHURN MODEL OUTPUT</span>
+              <h3>{prediction.churn_label}</h3>
+              <p>{prediction.model}</p>
             </div>
-            <span className="soft-tag">LIVE OUTPUT</span>
+            <div className="probability">
+              <strong>{(churnProbability * 100).toFixed(1)}%</strong>
+              <small>Churn probability</small>
+            </div>
           </div>
-
-          {report ? (
-            <div className="generated-report">
-              <div className="report-meta">
-                <CheckCircle2 size={15} />
-                {report.provider} · {report.model} · {report.method}
-              </div>
-              <div className="report-sections">
-                {parseExecutiveReport(report.report).map((section, sectionIndex) => (
-                  <section className={`report-section report-section-${sectionIndex}`} key={section.title}>
-                    <div className="report-section-heading">
-                      <span className="report-section-number">0{sectionIndex + 1}</span>
-                      <h4>{section.title}</h4>
-                    </div>
-                    {section.title === "Risk Summary" || section.title === "Strategic Rationale" ? (
-                      <p className="report-risk-copy">{section.items.join(" ")}</p>
-                    ) : (
-                      <ol className="report-action-list">
-                        {section.items.map((item, index) => (
-                          <li key={index}>
-                            <span className="report-item-number">{index + 1}</span>
-                            <p>{item}</p>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </section>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <div className="empty-brief">
-              <div><Sparkles size={20} /></div>
-              <b>No report generated yet</b>
-              <p>
-                Submit the form to run churn prediction and generate a
-                customer-specific retention briefing.
-              </p>
-            </div>
-          )}
+          <div className="probability-track"><i style={{ width: `${churnProbability * 100}%` }} /></div>
+          <p className="probability-note">This is the prediction returned by the deployed Logistic Regression model for the 15 submitted customer features. It is an estimate, not a guaranteed outcome.</p>
         </section>
+      )}
+
+      <div className="genai-comparison-heading">
+        <div>
+          <span className="field-label">PROMPT ENGINEERING EXPERIMENT</span>
+          <h3>Compare generated reports</h3>
+          <p>Both reports use the exact same customer data and live churn prediction. Only the prompting technique changes.</p>
+        </div>
+        {reports["Zero-shot"] && reports["Few-shot"] && (
+          <span className="service-pill connected"><CheckCircle2 size={12} /> Both reports generated</span>
+        )}
       </div>
 
+      <div className="content-grid genai-report-grid">
+        {METHODS.map((method) => (
+          <ReportCard key={method.key} method={method} result={reports[method.key]} />
+        ))}
+      </div>
+
+      <section className="panel genai-method-notes">
+        <div className="panel-heading">
+          <div>
+            <h3>How the original methods differ</h3>
+            <p>Same role, task, constraints, and required output format from the source project.</p>
+          </div>
+        </div>
+        <div className="genai-method-steps">
+          <div>
+            <b>Zero-Shot</b>
+            <span>Role + task + customer placeholders + instructions + constraints + required output format. No worked examples.</span>
+          </div>
+          <div>
+            <b>Few-Shot</b>
+            <span>The same structured task, with two demonstration examples (high churn risk and low churn risk) before the new customer.</span>
+          </div>
+        </div>
+        <p className="small-notice">The original notebook's three synthetic test cases and its evaluation results are a separate offline experiment. This page generates new reports from the live deployed churn model; it does not present those historical test results as live evaluation.</p>
+      </section>
     </>
   );
 }

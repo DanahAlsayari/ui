@@ -41,7 +41,7 @@ function parseExecutiveReport(rawReport) {
   return sections;
 }
 
-function ReportCard({ method, result }) {
+function ReportCard({ method, result, loading }) {
   const sections = parseExecutiveReport(result?.report);
   return (
     <section className="panel genai-report-card">
@@ -50,7 +50,13 @@ function ReportCard({ method, result }) {
           <h3>{method.title} report</h3>
         </div>
       </div>
-      {result ? (
+      {loading ? (
+        <div className="empty-brief genai-loading-state" role="status" aria-live="polite">
+          <div className="genai-loading-spinner" />
+          <b>Analyzing customer data...</b>
+          <p>Generating your strategic explanation. This may take a few moments.</p>
+        </div>
+      ) : result ? (
         <>
           <div className="report-meta">{result.provider} · {result.model}</div>
           <div className="report-sections">
@@ -271,7 +277,7 @@ export default function GenAIRecommendations({ apiUrl }) {
           <h3>Strategic explanation</h3>
         </div>
       </div>
-      <ReportCard method={selectedMethod} result={report} />
+      <ReportCard method={selectedMethod} result={report} loading={loading} />
     </>
   );
 }

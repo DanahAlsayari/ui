@@ -172,7 +172,7 @@ export default function GenAIRecommendations({ apiUrl }) {
   return (
     <>
       <PageHeading
-        title="Churn & Retention"
+        title="Churn Prediction & GenAI Explanation"
         subtitle="Predict customer churn, understand the risk, and generate actionable retention strategies with AI."
       />
 

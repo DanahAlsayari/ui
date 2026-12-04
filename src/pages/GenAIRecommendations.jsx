@@ -138,22 +138,52 @@ export default function GenAIRecommendations({ apiUrl }) {
       }
       setPrediction(predictionData);
 
+      // Run both segmentation models for the same customer before requesting GenAI.
+      const [kmeansResponse, gmmResponse] = await Promise.all([
+        fetch(`${apiUrl}/api/predict/cluster`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+        fetch(`${apiUrl}/api/predict/cluster/gmm`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+      ]);
+
+      const [kmeansData, gmmData] = await Promise.all([
+        kmeansResponse.json(),
+        gmmResponse.json(),
+      ]);
+
+      const getApiError = (data, fallback) => {
+        const detail = data?.detail;
+        if (Array.isArray(detail)) return detail.map((item) => item.msg).join(", ");
+        return typeof detail === "string" ? detail : fallback;
+      };
+      if (!kmeansResponse.ok) {
+        throw new Error(`K-Means segmentation failed: ${getApiError(kmeansData, "Unable to classify this customer.")}`);
+      }
+      if (!gmmResponse.ok) {
+        throw new Error(`GMM segmentation failed: ${getApiError(gmmData, "Unable to classify this customer.")}`);
+      }
+
       const response = await fetch(`${apiUrl}/api/insights`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customer: {
-            recency_days: payload.recency_days,
-            loyalty_score: payload.loyalty_score,
-            cart_abandonment_rate: payload.cart_abandonment_rate,
-          },
+          customer: payload,
           method,
           churn_prediction: predictionData.churn_prediction,
           churn_probability: predictionData.churn_probability,
+          kmeans_persona: kmeansData.cluster_name,
+          gmm_persona: gmmData.cluster_name,
+          gmm_confidence: gmmData.confidence,
         }),
       });
       const reportData = await response.json();
-      if (!response.ok) throw new Error(reportData.detail || "Report generation failed");
+      if (!response.ok) throw new Error(getApiError(reportData, "Report generation failed"));
       setReport(reportData);
     } catch (requestError) {
       setError(requestError.message || "Unable to generate the strategic explanation.");

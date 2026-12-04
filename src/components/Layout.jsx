@@ -10,9 +10,9 @@ import { projectName } from "../data";
 
 // Keep the navigation configuration in one place so labels and icons stay consistent.
 export const sections = [
+  { id: "genai", label: "Churn & Retention", icon: Sparkles },
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "segments", label: "Customer segments", icon: Users },
-  { id: "genai", label: "GenAI strategic explanations", icon: Sparkles },
 ];
 
 // Brand mark and project name displayed at the top of the sidebar.

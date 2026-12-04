@@ -2739,3 +2739,112 @@ footer i {
 @media(max-width:700px) {
   .genai-live-metrics { grid-template-columns: 1fr; }
 }
+
+
+/* GenAI prompt method picker: modern selectable cards */
+.genai-method-options {
+  gap: 14px;
+  margin-top: 18px;
+}
+.genai-method-option {
+  position: relative;
+  display: flex;
+  min-height: 94px;
+  align-items: center;
+  gap: 13px;
+  padding: 17px 18px;
+  border: 1px solid #e7eaf2;
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.genai-method-option:hover {
+  border-color: #c9c4ff;
+  background: #fcfbff;
+  box-shadow: 0 7px 20px rgba(91, 80, 230, .07);
+  transform: translateY(-1px);
+}
+.genai-method-option.selected {
+  border-color: #8278f5;
+  background: linear-gradient(135deg, #f7f6ff 0%, #fff 100%);
+  box-shadow: 0 0 0 3px rgba(113, 103, 248, .10), 0 8px 22px rgba(91, 80, 230, .07);
+}
+.genai-method-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.6px solid #c9ceda;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.genai-method-option input[type="radio"]::after {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transform: scale(0);
+  transition: transform .18s ease;
+}
+.genai-method-option.selected input[type="radio"] {
+  border-color: #7167f8;
+  background: #7167f8;
+  box-shadow: 0 0 0 4px rgba(113, 103, 248, .12);
+}
+.genai-method-option.selected input[type="radio"]::after {
+  transform: scale(1);
+}
+.genai-method-option-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+.genai-method-option-copy b {
+  color: #27334b;
+  font-size: 12px;
+  font-weight: 800;
+}
+.genai-method-option-copy > span {
+  color: #8993a5;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.genai-method-option.selected .genai-method-option-copy b {
+  color: #5d53df;
+}
+.genai-recommended {
+  flex: 0 0 auto;
+  border: 1px solid #d8d4ff;
+  border-radius: 20px;
+  background: #efedff;
+  padding: 6px 9px;
+  color: #6258d8;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.genai-method-option:focus-within {
+  outline: 3px solid rgba(113, 103, 248, .16);
+  outline-offset: 2px;
+}
+@media(max-width:600px) {
+  .genai-method-option {
+    min-height: 88px;
+    gap: 11px;
+    padding: 14px;
+  }
+  .genai-recommended {
+    align-self: flex-start;
+    margin-left: auto;
+    font-size: 8px;
+  }
+}

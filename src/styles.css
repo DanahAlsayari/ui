@@ -2872,3 +2872,63 @@ footer i {
     max-width: 280px;
     margin: 0;
 }
+
+/* Refined compact styling for the model information inside the churn result. */
+.prediction-model-summary {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e9edf2;
+}
+
+.prediction-model-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    color: #344256;
+    font-size: 11px;
+}
+
+.prediction-model-heading .field-label {
+    color: #8792a2;
+    font-size: 9px;
+    letter-spacing: .06em;
+}
+
+.prediction-model-heading b {
+    color: #465468;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.prediction-model-summary .model-metrics-grid {
+    margin-top: 10px;
+    gap: 8px;
+}
+
+.prediction-model-summary .model-metric {
+    padding: 9px 10px;
+    border-color: #e9edf2;
+    border-radius: 9px;
+    background: #fafbfd;
+}
+
+.prediction-model-summary .model-metric span {
+    color: #8792a2;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.prediction-model-summary .model-metric strong {
+    margin: 5px 0 0;
+    color: #344256;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+@media(max-width:600px) {
+    .prediction-model-summary .model-metric strong {
+        font-size: 14px;
+    }
+}
+

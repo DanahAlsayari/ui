@@ -160,10 +160,8 @@ export default function GenAIRecommendations({ apiUrl }) {
       setPrediction(predictionData);
 
       // Both original project prompt templates receive the same real model output.
-      const [zeroShot, fewShot] = await Promise.all([
-        requestReport("Zero-shot", predictionData, payload),
-        requestReport("Few-shot", predictionData, payload),
-      ]);
+      const zeroShot = await requestReport("Zero-shot", predictionData, payload);
+      const fewShot = await requestReport("Few-shot", predictionData, payload);
       setReports({ "Zero-shot": zeroShot, "Few-shot": fewShot });
 
       // Reproduce the notebook's word-count, keyword, readability, and AI preference evaluation.

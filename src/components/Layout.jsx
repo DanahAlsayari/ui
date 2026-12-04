@@ -1,6 +1,5 @@
 import React from "react";
 import {
-  Activity,
   ArrowUpRight,
   BrainCircuit,
   LayoutDashboard,
@@ -12,7 +11,6 @@ import { projectName } from "../data";
 // Keep the navigation configuration in one place so labels and icons stay consistent.
 export const sections = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "predictions", label: "Churn prediction", icon: Activity },
   { id: "segments", label: "Customer segments", icon: Users },
   { id: "genai", label: "GenAI strategic explanations", icon: Sparkles },
 ];

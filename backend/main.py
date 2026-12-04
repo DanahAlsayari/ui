@@ -396,7 +396,7 @@ def predict_gmm_cluster(payload:ClusterCustomerInput):
   confidence=float(probabilities[cluster_id])
   name=GMM_PERSONAS[cluster_id]
   reasons=[f"Purchase frequency ({customer['purchase_frequency']}) is evaluated with all 10 numeric features to determine the purchase tier.",f"The model estimates {confidence*100:.1f}% membership in {name}. This is membership confidence, not churn probability."]
-  return {"status":"ok","algorithm":"Gaussian Mixture Model","cluster":cluster_id,"cluster_name":name,"reason":reasons,"confidence":round(confidence,6),"probabilities":[{"name":GMM_PERSONAS[i],"probability":round(float(probabilities[i]),6)} for i in range(4)]}
+  return {"status":"ok","algorithm":"Gaussian Mixture Model","cluster":cluster_id,"cluster_name":name,"reason":reasons,"confidence":round(confidence,6),"probabilities":[{"name":GMM_PERSONAS[i],"probability":round(float(probabilities[i]),6)} for i in range(4)],"note":"Phase 2 GMM (k=4), using the 10 numeric features and StandardScaler. Membership confidence is not churn prediction confidence."}
  except Exception as exc: raise HTTPException(status_code=503,detail=f"GMM model unavailable: {exc}")
 
 # GenAI endpoint: sends the validated prediction context to Gemini server-side.

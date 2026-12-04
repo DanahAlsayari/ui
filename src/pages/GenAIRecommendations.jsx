@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
 import { customerFields, initialCustomer } from "../data";
 import { PageHeading } from "../components/Layout";
+import ChurnPredictionResult from "../components/ChurnPredictionResult";
 
 const METHODS = [
   {
@@ -257,40 +258,8 @@ export default function GenAIRecommendations({ apiUrl }) {
         {error && <div className="error-panel"><AlertTriangle size={16} /><span>{error}</span></div>}
       </form>
 
-      {prediction && (
-        <section className={`prediction-result ${isChurn ? "prediction-result-high" : "prediction-result-low"} genai-prediction-result`}>
-          <div className="result-top">
-            <div>
-              <span className="field-label">PREDICTED CUSTOMER STATUS</span>
-              <h3>{prediction.churn_label}</h3>
-            </div>
-            <div className="probability">
-              <strong>{(predictionConfidence * 100).toFixed(1)}%</strong>
-              <small>Prediction confidence</small>
-            </div>
-          </div>
-          <div className="probability-track">
-            <i style={{ width: `${predictionConfidence * 100}%` }} />
-          </div>
-          <div className="prediction-confidence-details">
-            <span>Predicted class: <b>{prediction.churn_label}</b></span>
-            <span>Churn probability: <b>{(churnProbability * 100).toFixed(1)}%</b></span>
-          </div>
-          <p className="probability-note">Confidence is the model’s estimated probability for the predicted class (the higher of the two class probabilities). It is not a guarantee that the prediction is correct.</p>
-          <p className="result-explanation">
-            {isChurn
-              ? "This customer is predicted to leave. Consider taking retention actions."
-              : "This customer is predicted to stay. Keep maintaining their engagement."}
-          </p>
-        </section>
-      )}
+      <ChurnPredictionResult result={prediction} />
 
-      <div className="genai-comparison-heading">
-        <div>
-       
-          <h3>Strategic explanation</h3>
-        </div>
-      </div>
       <ReportCard method={selectedMethod} result={report} loading={loading} />
     </>
   );

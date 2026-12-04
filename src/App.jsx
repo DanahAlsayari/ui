@@ -7,7 +7,7 @@ import CustomerSegments from "./pages/CustomerSegments";
 import GenAIRecommendations from "./pages/GenAIRecommendations";
 
 // The API base URL can be changed without editing the page components.
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_URL = import.meta.env.VITE_API_URL || "https://server-bqpb.onrender.com";
 
 // App owns global navigation and API health; each page owns its own UI state.
 export default function App() {

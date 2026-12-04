@@ -140,6 +140,8 @@ export default function GenAIRecommendations({ apiUrl }) {
     setError("");
     setPrediction(null);
     setReports({ "Zero-shot": null, "Few-shot": null });
+    setEvaluation(null);
+    setEvaluationError("");
 
     try {
       const payload = buildPayload();

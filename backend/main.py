@@ -424,7 +424,7 @@ def evaluate_insights(payload:InsightEvaluationRequest):
   def alignment(report):
    normalized=report.lower()
    matched=sum(
-    any(re.search(r"\\b"+re.escape(term)+r"\\b",normalized) for term in terms)
+    any(re.search(r"\b"+re.escape(term)+r"\b",normalized) for term in terms)
     for terms in keyword_groups.values()
    )
    return round(matched/len(keyword_groups)*100,1)

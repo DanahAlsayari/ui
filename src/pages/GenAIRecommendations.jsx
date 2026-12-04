@@ -47,7 +47,6 @@ function ReportCard({ method, result }) {
     <section className="panel genai-report-card">
       <div className="panel-heading">
         <div>
-          <span className="soft-tag">{method.key.toUpperCase()}</span>
           <h3>{method.title} report</h3>
         </div>
         {result && <span className="service-pill connected"><CheckCircle2 size={12} /> Generated</span>}
@@ -269,9 +268,8 @@ export default function GenAIRecommendations({ apiUrl }) {
 
       <div className="genai-comparison-heading">
         <div>
-          <span className="field-label">GENERATED OUTPUT</span>
+       
           <h3>Strategic explanation</h3>
-          <p>{selectedMethod.title}{selectedMethod.recommended ? " · Recommended method" : ""}</p>
         </div>
       </div>
       <ReportCard method={selectedMethod} result={report} />

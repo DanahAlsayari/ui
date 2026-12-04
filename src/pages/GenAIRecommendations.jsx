@@ -91,6 +91,8 @@ export default function GenAIRecommendations({ apiUrl }) {
   const [customer, setCustomer] = useState(() => ({ ...initialCustomer }));
   const [prediction, setPrediction] = useState(null);
   const [reports, setReports] = useState({ "Zero-shot": null, "Few-shot": null });
+  const [evaluation, setEvaluation] = useState(null);
+  const [evaluationError, setEvaluationError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -98,6 +100,8 @@ export default function GenAIRecommendations({ apiUrl }) {
     setCustomer((current) => ({ ...current, [fieldName]: value }));
     setPrediction(null);
     setReports({ "Zero-shot": null, "Few-shot": null });
+    setEvaluation(null);
+    setEvaluationError("");
     setError("");
   }
 
@@ -159,6 +163,30 @@ export default function GenAIRecommendations({ apiUrl }) {
         requestReport("Few-shot", predictionData, payload),
       ]);
       setReports({ "Zero-shot": zeroShot, "Few-shot": fewShot });
+
+      // Reproduce the notebook's word-count, keyword, readability, and AI preference evaluation.
+      try {
+        const evaluationResponse = await fetch(`${apiUrl}/api/insights/evaluate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customer: {
+              recency_days: payload.recency_days,
+              loyalty_score: payload.loyalty_score,
+              cart_abandonment_rate: payload.cart_abandonment_rate,
+            },
+            churn_prediction: predictionData.churn_prediction,
+            churn_probability: predictionData.churn_probability,
+            zero_shot_report: zeroShot.report,
+            few_shot_report: fewShot.report,
+          }),
+        });
+        const evaluationData = await evaluationResponse.json();
+        if (!evaluationResponse.ok) throw new Error(evaluationData.detail || "Evaluation failed");
+        setEvaluation(evaluationData);
+      } catch (evaluationRequestError) {
+        setEvaluationError(evaluationRequestError.message || "Evaluation unavailable");
+      }
     } catch (requestError) {
       setError(requestError.message || "Unable to complete the GenAI comparison.");
     } finally {
@@ -170,6 +198,8 @@ export default function GenAIRecommendations({ apiUrl }) {
     setCustomer({ ...initialCustomer });
     setPrediction(null);
     setReports({ "Zero-shot": null, "Few-shot": null });
+    setEvaluation(null);
+    setEvaluationError("");
     setError("");
   }
 
@@ -297,6 +327,41 @@ export default function GenAIRecommendations({ apiUrl }) {
           <ReportCard key={method.key} method={method} result={reports[method.key]} />
         ))}
       </div>
+
+      {evaluation && (
+        <section className="panel genai-live-evaluation">
+          <div className="panel-heading">
+            <div>
+              <span className="field-label">LIVE REPORT EVALUATION</span>
+              <h3>Quantitative comparison</h3>
+              <p>Calculated from the two reports generated for this customer.</p>
+            </div>
+            <span className="soft-tag">CURRENT RUN</span>
+          </div>
+          <div className="genai-live-metrics">
+            {[
+              { label: "Word count", key: "word_count", suffix: " words", lower: true },
+              { label: "Keyword alignment", key: "keyword_alignment", suffix: "%", lower: false },
+              { label: "Flesch-Kincaid grade", key: "readability_grade", suffix: "", lower: true },
+            ].map((metric) => (
+              <div className="genai-live-metric" key={metric.key}>
+                <b>{metric.label}</b>
+                <div><span>Zero-Shot</span><strong>{evaluation.metrics.zero_shot[metric.key]}{metric.suffix}</strong></div>
+                <div><span>Few-Shot</span><strong>{evaluation.metrics.few_shot[metric.key]}{metric.suffix}</strong></div>
+              </div>
+            ))}
+          </div>
+          <div className="genai-preference">
+            <div>
+              <span className="field-label">SIMULATED EXECUTIVE PREFERENCE</span>
+              <h4>{evaluation.simulated_preference.preferred_method === "Tie" ? "Tie" : evaluation.simulated_preference.preferred_method === "Unclear" ? "No clear selection" : `${evaluation.simulated_preference.preferred_method} preferred`}</h4>
+              <p>{evaluation.simulated_preference.reason}</p>
+            </div>
+          </div>
+          <p className="small-notice">{evaluation.simulated_preference.note} Keyword alignment checks the four original term groups; a lower Flesch-Kincaid grade indicates easier readability.</p>
+        </section>
+      )}
+      {evaluationError && <div className="error-panel"><AlertTriangle size={16} /><span>Reports were generated, but evaluation failed: {evaluationError}</span></div>}
 
       <section className="panel genai-evaluation-panel">
         <div className="panel-heading">

@@ -171,21 +171,15 @@ GMM_PERSONAS={0:"One-time Buyers",1:"Occasional Buyers",2:"Regular Buyers",3:"He
 
 @lru_cache(maxsize=1)
 def get_gmm_model():
- if GMM_MODEL_PATH.exists():
-  try:return joblib.load(GMM_MODEL_PATH)
-  except Exception:GMM_MODEL_PATH.unlink(missing_ok=True)
- from sklearn.preprocessing import StandardScaler
- from sklearn.mixture import GaussianMixture
- frame=pd.read_csv(CLUSTER_DATA_URL)
- X=frame[GMM_FEATURES].astype(float)
- scaler=StandardScaler()
- X_scaled=scaler.fit_transform(X)
- fits=[GaussianMixture(n_components=4,covariance_type="full",n_init=1,max_iter=300,random_state=s).fit(X_scaled) for s in range(10)]
- model=min(fits,key=lambda item:item.bic(X_scaled))
- labels=model.predict(X_scaled)
- order=list(pd.DataFrame({"label":labels,"frequency":frame["purchase_frequency"]}).groupby("label")["frequency"].mean().sort_values().index)
- artifact={"preprocess":scaler,"gmm":model,"order":order,"features":GMM_FEATURES}
- joblib.dump(artifact,GMM_MODEL_PATH)
+ if not GMM_MODEL_PATH.exists():
+  raise RuntimeError(f"GMM artifact not found: {GMM_MODEL_PATH}")
+ try:
+  artifact=joblib.load(GMM_MODEL_PATH)
+ except Exception as exc:
+  raise RuntimeError(f"Failed to load GMM artifact: {exc}") from exc
+ required_keys={"preprocess","gmm","order","features"}
+ if not required_keys.issubset(artifact):
+  raise RuntimeError("GMM artifact has an invalid structure.")
  return artifact
 
 # Prompt templates used by the GenAI recommendations endpoint

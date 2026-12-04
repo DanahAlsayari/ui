@@ -298,6 +298,35 @@ export default function GenAIRecommendations({ apiUrl }) {
         ))}
       </div>
 
+      <section className="panel genai-evaluation-panel">
+        <div className="panel-heading">
+          <div>
+            <span className="field-label">SOURCE NOTEBOOK RESULTS</span>
+            <h3>Original prompt evaluation</h3>
+            <p>Recorded results from the source project's three synthetic test cases. These are reference experiment results, not metrics recalculated for the live customer above.</p>
+          </div>
+          <span className="soft-tag">3 TEST CASES</span>
+        </div>
+        <div className="genai-evaluation-table-wrap">
+          <table className="genai-evaluation-table">
+            <thead><tr><th>Metric</th><th>Zero-Shot</th><th>Few-Shot</th><th>Better result</th></tr></thead>
+            <tbody>
+              <tr><td>Average response length</td><td>109.3 words</td><td>100.3 words</td><td>Few-Shot · shorter</td></tr>
+              <tr><td>Keyword alignment</td><td>83.3%</td><td>100%</td><td>Few-Shot</td></tr>
+              <tr><td>Flesch-Kincaid grade level</td><td>15.4</td><td>13.9</td><td>Few-Shot · easier</td></tr>
+              <tr><td>Simulated executive preference</td><td>66.7%</td><td>33.3%</td><td>Zero-Shot</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="genai-evaluation-criteria">
+          <b>Qualitative evaluation criteria</b>
+          <div>
+            {["Relevance","Detail & Completeness","Clarity & Readability","Personalization","Safety & Factual Accuracy"].map((criterion) => <span key={criterion}>{criterion}</span>)}
+          </div>
+        </div>
+        <p className="small-notice">The notebook's overall qualitative assessment found a slight advantage for Few-Shot in clarity, consistency, and completeness. The simulated preference step favored Zero-Shot in 2 of 3 cases; it was evaluated by Gemini itself, not by real executives. These small-sample findings should be interpreted together, not as proof that one method is universally better.</p>
+      </section>
+
       <section className="panel genai-method-notes">
         <div className="panel-heading">
           <div>

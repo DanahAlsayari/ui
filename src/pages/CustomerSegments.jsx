@@ -231,7 +231,6 @@ export default function CustomerSegments({ apiUrl }) {
           {rows.length ? rows.map((segment, index) => {
             const originalIndex = rows.findIndex((item) => item.name === segment.name);
             const color = clusterColors[originalIndex % clusterColors.length];
-            const churnRate = Number(segment.churn_rate ?? segment.churn);
             const description = segment.description || clusterDescriptions[segment.name] || segment.desc;
             return (
               <article className="stat-card segment-detail" key={segment.name}>
@@ -240,13 +239,13 @@ export default function CustomerSegments({ apiUrl }) {
                   <i style={{ background: color }} />
                 </div>
                 <strong>{Number(segment.customers).toLocaleString("en-US")}</strong>
-                <small>customers · {Number(segment.share).toFixed(1)}% of dataset</small>
+                <small>customers</small>
                 <div className="segment-bar">
                   <i style={{ width: `${segment.share}%`, background: color }} />
                 </div>
                 <div className="segment-churn">
-                  <span>Observed churn rate</span>
-                  <b>{churnRate.toFixed(2)}%</b>
+                  <span>Share of customers</span>
+                  <b>{Number(segment.share).toFixed(1)}%</b>
                 </div>
                 <p>{description}</p>
                 <div className="segment-action">

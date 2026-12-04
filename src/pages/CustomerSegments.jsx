@@ -187,7 +187,7 @@ export default function CustomerSegments({ apiUrl }) {
 
       <div className="segment-algorithm-toolbar" style={{display:"flex",justifyContent:"flex-start",alignItems:"end",gap:12,marginBottom:18}}>
         <label className="segment-filter-control" style={{minWidth:260}}>
-          <span>Clustering algorithm · Applies to the entire page</span>
+          <span>Choose clustering algorithm </span>
           <select value={algorithm} onChange={(event) => {
             setAlgorithm(event.target.value);
             setResult(null);

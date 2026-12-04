@@ -132,13 +132,6 @@ export default function CustomerSegments({ apiUrl }) {
     setPredictError("");
   };
 
-  const resetForm = () => {
-    setFormData({ ...emptyCustomer });
-    setTouchedSliders({});
-    setValidationErrors({});
-    setResult(null);
-    setPredictError("");
-  };
 
   const identifyCluster = async (event) => {
     event.preventDefault();

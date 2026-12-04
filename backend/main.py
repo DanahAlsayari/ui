@@ -80,8 +80,6 @@ def train_model():
  if "churn_flag" not in frame or any(f not in frame for f in FEATURES): raise RuntimeError("Training CSV schema does not match the team's 15-feature schema.")
  X=frame[FEATURES].copy(); y=frame["churn_flag"].astype(int)
 
- # Keep categorical columns as NumPy-compatible object dtype. Pandas StringDtype
- # can trigger "string dtypes are not allowed" in some scikit-learn versions.
  cat=["age_group","gender","region","customer_segment","preferred_channel"]
  X[cat]=X[cat].astype(object)
  num=[feature for feature in FEATURES if feature not in cat]
@@ -105,7 +103,7 @@ SEGMENTS=[
 ]
 
 # -----------------------------------------------------------------------------
-# Train the exact Phase 2 K-Means model and keep its preprocessing with it.
+# Train the K-Means model and keep its preprocessing with it.
 # -----------------------------------------------------------------------------
 CLUSTER_DATA_URL=os.getenv("CLUSTER_DATA_URL","https://raw.githubusercontent.com/jooryA/SWE485-Project-Group6/main/Dataset/retail_customer_churn.csv")
 CLUSTER_MODEL_PATH=ARTIFACTS/"kmeans_segments_phase2.joblib"
@@ -164,7 +162,7 @@ def get_cluster_model():
 
 # -----------------------------------------------------------------------------
 
-# GMM supporting segmentation: matches Phase 2 notebook (10 numeric features).
+# GMM supporting segmentation
 GMM_MODEL_PATH=ARTIFACTS/"gmm_segments_phase2.joblib"
 GMM_FEATURES=CLUSTER_NUMERIC
 GMM_PERSONAS={0:"One-time Buyers",1:"Occasional Buyers",2:"Regular Buyers",3:"Heavy Users"}
@@ -393,7 +391,7 @@ def predict_churn(payload:CustomerInput):
 def segments():
  return {"status":"ok","algorithm":"K-Means (k=3)","silhouette":0.099,"davies_bouldin":2.448,"overall_churn_rate":46.22,"segments":SEGMENTS,"warning":"The project reports weak cluster separation. Treat these as exploratory descriptive groups, not definitive personas or new-customer assignments."}
 
-# Live K-Means assignment using the saved Phase 2 preprocessing and model.
+# Live K-Means assignment 
 @app.post("/api/predict/cluster")
 def predict_cluster(payload:ClusterCustomerInput):
  try:

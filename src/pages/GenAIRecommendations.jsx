@@ -138,24 +138,13 @@ export default function GenAIRecommendations({ apiUrl }) {
       }
       setPrediction(predictionData);
 
-      // Run both segmentation models for the same customer before requesting GenAI.
-      const [kmeansResponse, gmmResponse] = await Promise.all([
-        fetch(`${apiUrl}/api/predict/cluster`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }),
-        fetch(`${apiUrl}/api/predict/cluster/gmm`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }),
-      ]);
-
-      const [kmeansData, gmmData] = await Promise.all([
-        kmeansResponse.json(),
-        gmmResponse.json(),
-      ]);
+      // Run segmentation sequentially to avoid peak memory usage during first-time model loading.
+      const kmeansResponse = await fetch(`${apiUrl}/api/predict/cluster`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const kmeansData = await kmeansResponse.json();
 
       const getApiError = (data, fallback) => {
         const detail = data?.detail;
@@ -165,6 +154,13 @@ export default function GenAIRecommendations({ apiUrl }) {
       if (!kmeansResponse.ok) {
         throw new Error(`K-Means segmentation failed: ${getApiError(kmeansData, "Unable to classify this customer.")}`);
       }
+
+      const gmmResponse = await fetch(`${apiUrl}/api/predict/cluster/gmm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const gmmData = await gmmResponse.json();
       if (!gmmResponse.ok) {
         throw new Error(`GMM segmentation failed: ${getApiError(gmmData, "Unable to classify this customer.")}`);
       }

@@ -49,7 +49,6 @@ function ReportCard({ method, result }) {
         <div>
           <h3>{method.title} report</h3>
         </div>
-        {result && <span className="service-pill connected"><CheckCircle2 size={12} /> Generated</span>}
       </div>
       {result ? (
         <>
@@ -79,7 +78,7 @@ function ReportCard({ method, result }) {
         <div className="empty-brief">
           <div><Sparkles size={20} /></div>
           <b>Your explanation will appear here</b>
-          <p>Enter customer information, choose a prompting method, and generate the report.</p>
+
         </div>
       )}
     </section>

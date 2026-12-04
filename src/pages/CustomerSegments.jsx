@@ -217,7 +217,7 @@ export default function CustomerSegments({ apiUrl }) {
                     "High-Volume Buyers": "Protect loyalty with exclusive rewards.",
                     "Low-Engagement Customers": "Prioritize re-engagement and recover abandoned carts.",
                     "Engaged Light Buyers": "Use relevant recommendations to increase purchase frequency."
-                  }[segment.name] || "Use targeted engagement to improve retention."}</span>
+                  }[segment.name] || segment.action || "Use targeted engagement to improve retention."}</span>
                 </div>
               </article>
             );

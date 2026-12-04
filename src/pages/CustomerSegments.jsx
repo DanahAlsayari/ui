@@ -164,8 +164,7 @@ export default function CustomerSegments({ apiUrl }) {
       />
 
       <section className="cluster-section">
-        <div className="cluster-section-heading">
-          <div><h2>Understand the Clusters</h2></div>
+        <div className="segment-algorithm-toolbar" style={{display:"flex",justifyContent:"flex-end",marginBottom:12}}>
           <label className="segment-filter-control" style={{minWidth:230}}>
             <span>Clustering algorithm</span>
             <select value={algorithm} onChange={(event) => { setAlgorithm(event.target.value); setResult(null); setPredictError(""); }}>
@@ -173,6 +172,9 @@ export default function CustomerSegments({ apiUrl }) {
               <option value="gmm">Gaussian Mixture Model (GMM)</option>
             </select>
           </label>
+        </div>
+        <div className="cluster-section-heading">
+          <div><h2>Understand the Clusters</h2></div>
           {algorithm === "kmeans" ? <>
             <span className="soft-tag">K-MEANS · K = 3</span><span className="soft-tag">Silhouette = 0.099</span><span className="soft-tag">Davies–Bouldin = 2.448</span>
           </> : <>

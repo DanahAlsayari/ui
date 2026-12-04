@@ -4,9 +4,9 @@ import { AlertTriangle, ArrowRight, BrainCircuit, CheckCircle2, LoaderCircle, Ro
 import { customerFields as fields, segments as fallbackSegments } from "../data";
 import { PageHeading, Notice } from "../components/Layout";
 
-const clusterColors = ["#756BF6", "#39B7A4", "#F0B75E"];
-const clusterTints = ["#F3F1FF", "#EAF8F5", "#FFF7E8"];
-const clusterBorders = ["#DDD9FF", "#CDEDE5", "#F5E4BF"];
+const clusterColors = ["#756BF6", "#39B7A4", "#F0B75E", "#4D91D8"];
+const clusterTints = ["#F3F1FF", "#EAF8F5", "#FFF7E8", "#EEF5FC"];
+const clusterBorders = ["#DDD9FF", "#CDEDE5", "#F5E4BF", "#D7E7F7"];
 const formatReason = (reason) => {
   if (typeof reason === "string" || typeof reason === "number") return String(reason);
   if (reason == null) return "";
@@ -27,8 +27,16 @@ const clusterDescriptions = {
   "Engaged Light Buyers": "Customers who respond well to engagement but purchase less often. Encourage more frequent purchases with relevant recommendations.",
 };
 
+const gmmSegments = [
+  { name:"One-time Buyers", customers:14813, share:14.813, churn_rate:48.6, profile:{purchase_frequency:1.00,avg_order_value:209.49,total_spent:215.09,recency_days:183.91,website_visits:4.49,discount_usage_rate:0.427,email_open_rate:0.475,cart_abandonment_rate:0.455,loyalty_score:54.77,engagement_score:51.02}, description:"Customers with a single purchase. Encourage a second purchase with relevant follow-up offers.", action:"Send a personalized second-purchase offer." },
+  { name:"Occasional Buyers", customers:22046, share:22.046, churn_rate:47.8, profile:{purchase_frequency:2.45,avg_order_value:210.08,total_spent:527.54,recency_days:182.80,website_visits:11.73,discount_usage_rate:0.425,email_open_rate:0.473,cart_abandonment_rate:0.450,loyalty_score:54.40,engagement_score:51.17}, description:"Customers who purchase occasionally and may benefit from timely reminders.", action:"Use reminders and product recommendations to encourage repeat purchases." },
+  { name:"Regular Buyers", customers:38290, share:38.290, churn_rate:46.8, profile:{purchase_frequency:8.24,avg_order_value:205.98,total_spent:1714.19,recency_days:182.37,website_visits:40.74,discount_usage_rate:0.425,email_open_rate:0.474,cart_abandonment_rate:0.451,loyalty_score:54.58,engagement_score:51.17}, description:"Customers with regular purchasing activity and moderate overall spend.", action:"Recommend relevant products and maintain consistent engagement." },
+  { name:"Heavy Users", customers:24851, share:24.851, churn_rate:42.6, profile:{purchase_frequency:32.03,avg_order_value:215.24,total_spent:6999.17,recency_days:182.56,website_visits:159.64,discount_usage_rate:0.428,email_open_rate:0.476,cart_abandonment_rate:0.450,loyalty_score:54.77,engagement_score:51.28}, description:"Customers with the highest purchase frequency, spending, and website activity.", action:"Recognize high-value activity with priority support and loyalty benefits." },
+];
+
 export default function CustomerSegments({ apiUrl }) {
   const [segmentData, setSegmentData] = useState(null);
+  const [algorithm, setAlgorithm] = useState("kmeans");
   const [error, setError] = useState("");
   const emptyCustomer = Object.fromEntries(fields.map((field) => [field.name, ""]));
   const [formData, setFormData] = useState(emptyCustomer);
@@ -51,7 +59,7 @@ export default function CustomerSegments({ apiUrl }) {
       .catch((requestError) => setError(requestError.message));
   }, [apiUrl]);
 
-  const rows = segmentData?.segments || fallbackSegments;
+  const rows = algorithm === "gmm" ? gmmSegments : (segmentData?.segments || fallbackSegments);
   const attributeFilters = {
     purchase_frequency: { label: "Purchase Frequency", min: 0, max: 30, step: 0.5, unit: "" },
     avg_order_value: { label: "Average Order Value", min: 0, max: 250, step: 5, unit: "" },
@@ -117,7 +125,8 @@ export default function CustomerSegments({ apiUrl }) {
     if (Object.keys(missing).length) return;
     setPredicting(true);
     try {
-      const response = await fetch(`${apiUrl}/api/predict/cluster`, {
+      const endpoint = algorithm === "gmm" ? "/api/predict/cluster/gmm" : "/api/predict/cluster";
+      const response = await fetch(`${apiUrl}${endpoint}`, {
         method: "POST",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
@@ -156,15 +165,19 @@ export default function CustomerSegments({ apiUrl }) {
 
       <section className="cluster-section">
         <div className="cluster-section-heading">
-          <div>
-          
-            <h2>Understand the Clusters</h2>
-       
-          </div>
-          <span className="soft-tag">K-MEANS · K = 3</span>
-          <span className="soft-tag"> Silhouette = 0.099 </span>
-          <span className="soft-tag"> Davies–Bouldin = 2.448 </span>
-
+          <div><h2>Understand the Clusters</h2></div>
+          <label className="segment-filter-control" style={{minWidth:230}}>
+            <span>Clustering algorithm</span>
+            <select value={algorithm} onChange={(event) => { setAlgorithm(event.target.value); setResult(null); setPredictError(""); }}>
+              <option value="kmeans">K-Means</option>
+              <option value="gmm">Gaussian Mixture Model (GMM)</option>
+            </select>
+          </label>
+          {algorithm === "kmeans" ? <>
+            <span className="soft-tag">K-MEANS · K = 3</span><span className="soft-tag">Silhouette = 0.099</span><span className="soft-tag">Davies–Bouldin = 2.448</span>
+          </> : <>
+            <span className="soft-tag">GMM · K = 4</span><span className="soft-tag">Silhouette = 0.008</span><span className="soft-tag">Davies–Bouldin = 18.561</span>
+          </>}
         </div>
 
        
@@ -181,7 +194,7 @@ export default function CustomerSegments({ apiUrl }) {
             const originalIndex = rows.findIndex((item) => item.name === segment.name);
             const color = clusterColors[originalIndex % clusterColors.length];
             const churnRate = Number(segment.churn_rate ?? segment.churn);
-            const description = clusterDescriptions[segment.name] || segment.description || segment.desc;
+            const description = segment.description || clusterDescriptions[segment.name] || segment.desc;
             return (
               <article className="stat-card segment-detail" key={segment.name}>
                 <div className="segment-top">
@@ -308,7 +321,7 @@ export default function CustomerSegments({ apiUrl }) {
                 <div>
                   <span className="section-kicker">MODEL ASSIGNMENT COMPLETE</span>
                   <h3>{result.cluster_name}</h3>
-                  <p>Assigned by the trained K-Means model · Cluster {result.cluster + 1}</p>
+                  <p>Assigned by the trained {algorithm === "gmm" ? "Gaussian Mixture Model" : "K-Means"} · Cluster {result.cluster + 1}</p>
                 </div>
                 <span className="cluster-result-dot" style={{ background: clusterColors[result.cluster] }} />
               </div>
@@ -316,6 +329,7 @@ export default function CustomerSegments({ apiUrl }) {
                 <b>Why this customer belongs to this cluster</b>
                 {(Array.isArray(result.reason) ? result.reason : result.reason ? [result.reason] : []).map((reason, index) => <p key={index}><i />{formatReason(reason)}</p>)}
               </div>
+              {algorithm === "gmm" && result.confidence != null && <div className="cluster-result-reasons"><b>Membership confidence</b><p>{(result.confidence * 100).toFixed(1)}% probability of belonging to this segment.</p>{result.probabilities?.map((item) => <p key={item.name}><i />{item.name}: {(item.probability * 100).toFixed(1)}%</p>)}</div>}
               <small className="cluster-result-note">{result.note}</small>
             </div>
           )}

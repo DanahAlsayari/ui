@@ -411,7 +411,7 @@ def predict_cluster(payload:ClusterCustomerInput):
    reasons=[f"Engagement score ({customer['engagement_score']:.1f}) and email open rate ({customer['email_open_rate']:.2f}) are consistent with this group's lower-engagement profile.",f"Cart abandonment rate ({customer['cart_abandonment_rate']:.2f}) is considered alongside the cluster's higher-abandonment pattern (cluster average: {profile['cart_abandonment_rate']:.2f})."]
   else:
    reasons=[f"Engagement score ({customer['engagement_score']:.1f}) and email open rate ({customer['email_open_rate']:.2f}) align with this group's stronger engagement profile.",f"Purchase frequency ({customer['purchase_frequency']}) is closer to the lighter-buying pattern than the High-Volume Buyers profile."]
-  return {"status":"ok","algorithm":"K-Means","cluster":cluster_id,"cluster_name":name,"reason":reasons,"profile":profile,"note":"Assigned by the Phase 2 K-Means model (k=3) using the original 15 features, log1p transform on purchase_frequency/total_spent/website_visits, StandardScaler for numeric features, and OneHotEncoder for categorical features."}
+  return {"status":"ok","algorithm":"K-Means","cluster":cluster_id,"cluster_name":name,"reason":reasons,"profile":profile}
  except Exception as exc: raise HTTPException(status_code=503,detail=f"K-Means model unavailable: {exc}")
 
 

@@ -367,7 +367,7 @@ export default function CustomerSegments({ apiUrl }) {
                     <b>Why this customer belongs to this cluster</b>
                     {(Array.isArray(result.reason) ? result.reason : result.reason ? [result.reason] : []).map((reason, index) => <p key={index}><i />{formatReason(reason)}</p>)}
                   </div>
-                  <small className="cluster-result-note">{result.note}</small>
+                  
                 </>
               )}
             </div>

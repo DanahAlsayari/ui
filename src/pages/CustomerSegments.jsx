@@ -207,7 +207,7 @@ export default function CustomerSegments({ apiUrl }) {
           {algorithm === "kmeans" ? <>
             <span className="soft-tag">K-MEANS · K = 3</span><span className="soft-tag">Silhouette = 0.099</span><span className="soft-tag">Davies–Bouldin = 2.448</span>
           </> : <>
-            <span className="soft-tag">GMM · K = 4</span><span className="soft-tag">Silhouette = 0.008</span><span className="soft-tag">Davies–Bouldin = 18.561</span>
+            <span className="soft-tag">GMM · K = 4</span><span className="soft-tag">Silhouette = 0.0077</span><span className="soft-tag">Davies–Bouldin = 18.5614</span>
           </>}
         </div>
 
